@@ -20,7 +20,7 @@ export function VelgKolonnerListe({oversiktType}: ValgteKolonnerProps) {
     const valgteAlternativ = useSelector((state: AppState) => selectValgteAlternativer(state, oversiktType));
     const muligeAlternativer = useSelector((state: AppState) => selectMuligeAlternativer(state, oversiktType));
     const harLovTilAVelgeFlereKolonner = laVeilederViseFlereEnnTreKolonnerSamtidig
-        ? valgteAlternativ.length >= 10
+        ? valgteAlternativ.length >= 7
         : valgteAlternativ.length >= 3;
 
     const dispatch = useAppDispatch();
