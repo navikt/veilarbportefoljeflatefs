@@ -11,11 +11,5 @@ export const DARKMODE = 'veilarbportefoljeflatefs.darkmode';
 export const VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING =
     'veilarbportefoljeflatefs.vis_melding_om_brukere_med_adressebeskyttelse_eller_skjerming';
 
-export const VIS_FILTER_FOR_CV_KAN_DELES = 'veilarbportefoljeflatefs.vis_filter_for_cv_kan_deles';
-
 //HUSK Å LEGG TIL FEATURE-TOGGLE HER OGSÅ!!!!!!!!!
-export const PORTEFOLJE_FEATURES = [
-    DARKMODE,
-    VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING,
-    VIS_FILTER_FOR_CV_KAN_DELES
-];
+export const PORTEFOLJE_FEATURES = [DARKMODE, VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING];
