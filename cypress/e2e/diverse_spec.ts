@@ -87,9 +87,6 @@ describe('Diverse', () => {
     });
 
     it('Velg andre kolonner', () => {
-        // Under 1440px er standard tre kolonner, som testen forventar
-        cy.viewport(1400, 1300);
-
         // Ser åtvaring om at ingen filter er vald
         cy.getByTestId('alertstripe_filtrering').should('be.visible');
 
@@ -98,16 +95,19 @@ describe('Diverse', () => {
 
         // Sjekkar at vi ser forventa kolonner
         cy.getByTestId('sorteringheader_veileder').should('be.visible');
-        cy.getByTestId('sorteringheader_oppfolging-startet').should('not.exist');
+        cy.getByTestId('sorteringheader_oppfolging-startet').should('be.visible');
 
         // Opnar val av kolonner
         cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});
 
-        // Vel bort veileder-kolonne og legg til oppfølging startet
+        // Vel bort veileder- og oppfølging startet-kolonna
         cy.getByTestId('velg-kolonne-rad_veileder').uncheck({force: true});
-        cy.getByTestId('velg-kolonne-rad_oppfolgingstartet').should('be.enabled').check({force: true});
+        cy.getByTestId('velg-kolonne-rad_oppfolgingstartet').uncheck({force: true});
+        cy.getByTestId('sorteringheader_veileder').should('not.exist');
+        cy.getByTestId('sorteringheader_oppfolging-startet').should('not.exist');
 
-        // Sjekkar at vi ser forventa kolonner
+        // Legg til oppfølging startet igjen
+        cy.getByTestId('velg-kolonne-rad_oppfolgingstartet').should('be.enabled').check({force: true});
         cy.getByTestId('sorteringheader_veileder').should('not.exist');
         cy.getByTestId('sorteringheader_oppfolging-startet').should('be.visible');
 

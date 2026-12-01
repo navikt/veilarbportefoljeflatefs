@@ -106,44 +106,27 @@ describe('Filter', () => {
     });
 
     it('Hendelser-filterform - Enhetens oversikt', () => {
-        // Under 1440px er standard tre kolonner, som testen forventar
-        cy.viewport(1400, 1300);
-
-        // Kolonner ved starten av testen: Etternavn, Fødselsnr, Oppfølging startet, Siste endring, Dato siste endring
-        const tallPaKolonnerVedStart = 5;
-
         // Opne filterdropdown for siste-endring-kategori
         cy.getByTestId('dropdown-knapp_sisteEndringKategori').click();
 
         // Vel "Jobb jeg har nå"
         cy.getByTestId('lagtTilAvBruker_jobb-jeg-har-na').check({force: true});
 
-        // Sjekk at vi får rett tal kolonner. Dei to siste skal vere "Siste endring" og "Dato siste endring"
+        // Sjekk at kolonnene for siste endring er med
         cy.getByTestId('brukerliste_innhold')
-            .children()
-            .as('kolonneoverskrifter')
-            .should('have.length', tallPaKolonnerVedStart);
-        cy.get('@kolonneoverskrifter').last().prev().contains('Siste endring');
-        cy.get('@kolonneoverskrifter').last().contains('Dato siste endring');
+            .contains(/^Siste endring$/)
+            .should('exist');
+        cy.getByTestId('brukerliste_innhold').contains('Dato siste endring').should('exist');
 
-        /* Test av Velg kolonner */
-        // Tek bort kolonna for "Sist endret". No er "Veileder" nest sist
+        // Test av Velg kolonner: tek bort kolonnene for siste endring
         cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});
         cy.getByTestId('velg-kolonne-rad_siste_endring').should('be.checked').uncheck({force: true});
-        cy.getByTestId('velg-kolonne-rad_veileder').check({force: true});
-        cy.get('@kolonneoverskrifter')
-            .should('have.length', tallPaKolonnerVedStart - 1)
-            .last()
-            .prev()
-            .contains('Veileder');
-
-        // Tek bort kolonna for "Sist endret dato". Skal no ha 3 kolonner, "Veileder" er sist.
-        cy.getByTestId('velg-kolonne-rad_siste_endring_dato').should('be.checked').uncheck({force: true});
         cy.getByTestId('brukerliste_innhold')
-            .children()
-            .should('have.length', tallPaKolonnerVedStart - 2)
-            .last()
-            .contains('Veileder');
+            .contains(/^Siste endring$/)
+            .should('not.exist');
+        cy.getByTestId('velg-kolonne-rad_siste_endring_dato').should('be.checked').uncheck({force: true});
+        cy.getByTestId('brukerliste_innhold').contains('Dato siste endring').should('not.exist');
+        cy.getByTestId('sorteringheader_veileder').should('be.visible');
 
         // Lukk kolonnevalg
         cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});

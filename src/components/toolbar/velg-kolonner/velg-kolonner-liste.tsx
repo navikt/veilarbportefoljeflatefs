@@ -1,15 +1,14 @@
 import {useSelector} from 'react-redux';
 import {
-    antallKolonnerForSkjermbredde,
     avvelgAlternativ,
     Kolonne,
+    MAKS_ANTALL_KOLONNER,
     OversiktType,
     velgAlternativ
 } from '../../../ducks/ui/valgte-kolonner';
 import {selectMuligeAlternativer, selectValgteAlternativer} from '../../../ducks/ui/valgte-kolonner-selectors';
 import {VelgKolonnerRad} from './velg-kolonner-rad';
 import {AppState} from '../../../reducer';
-import {useWindowWidth} from '../../../hooks/use-window-width';
 
 import {useAppDispatch} from '../../../hooks/redux/use-app-dispatch';
 
@@ -18,11 +17,9 @@ interface ValgteKolonnerProps {
 }
 
 export function VelgKolonnerListe({oversiktType}: ValgteKolonnerProps) {
-    const maksAntallKolonner = antallKolonnerForSkjermbredde(useWindowWidth()).maks;
-
     const valgteAlternativ = useSelector((state: AppState) => selectValgteAlternativer(state, oversiktType));
     const muligeAlternativer = useSelector((state: AppState) => selectMuligeAlternativer(state, oversiktType));
-    const harNaddMaksAntallKolonner = valgteAlternativ.length >= maksAntallKolonner;
+    const harNaddMaksAntallKolonner = valgteAlternativ.length >= MAKS_ANTALL_KOLONNER;
 
     const dispatch = useAppDispatch();
 

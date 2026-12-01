@@ -101,7 +101,6 @@ interface ValgteKolonnerAction {
 interface OppdaterValgteKolonnerAction {
     type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV | ActionTypeKeys.OPPDATER_MULIGE_ALTERNATIV;
     kolonner: Kolonne[];
-    standardAntall?: number;
 }
 
 interface LukkInfopanelAction {
@@ -135,20 +134,8 @@ export const initialStateMinOversikt: ValgteKolonnerState = {
     lukketInfopanel: false
 };
 
-interface AntallKolonner {
-    standard: number;
-    maks: number;
-}
-
-export function antallKolonnerForSkjermbredde(skjermbredde: number): AntallKolonner {
-    if (skjermbredde >= 1920) {
-        return {standard: 8, maks: 8};
-    }
-    if (skjermbredde >= 1440) {
-        return {standard: 7, maks: 8};
-    }
-    return {standard: 5, maks: 8};
-}
+export const STANDARD_ANTALL_KOLONNER = 7;
+export const MAKS_ANTALL_KOLONNER = 7;
 
 function addIfNotExists(kolonne: Kolonne, kolonner: Kolonne[]): Kolonne[] {
     if (kolonner.includes(kolonne)) {
@@ -168,7 +155,7 @@ export function valgteKolonnerReducer(state = initialStateMinOversikt, action: V
             return {...state, valgte, antallValgtAvBruker: valgte.length};
         }
         case ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV: {
-            const antall = state.antallValgtAvBruker || (action.standardAntall ?? 3);
+            const antall = state.antallValgtAvBruker || STANDARD_ANTALL_KOLONNER;
             return {...state, valgte: action.kolonner.slice(0, antall)};
         }
         case ActionTypeKeys.OPPDATER_MULIGE_ALTERNATIV:
@@ -207,7 +194,6 @@ export const oppdaterKolonneAlternativer = (
     dispatch({
         type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV,
         kolonner: nyeMuligeAlternativer,
-        standardAntall: antallKolonnerForSkjermbredde(window.innerWidth).standard,
         name: oversiktType
     });
 };

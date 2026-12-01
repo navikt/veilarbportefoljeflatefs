@@ -1,8 +1,8 @@
 import {
     ActionTypeKeys,
-    antallKolonnerForSkjermbredde,
     initialStateMinOversikt,
     Kolonne,
+    STANDARD_ANTALL_KOLONNER,
     valgteKolonnerReducer,
     ValgteKolonnerState
 } from './valgte-kolonner';
@@ -15,57 +15,31 @@ const mulige = [
     Kolonne.NAVIDENT,
     Kolonne.BOSTED_KOMMUNE,
     Kolonne.BOSTED_BYDEL,
-    Kolonne.FODELAND
+    Kolonne.FODELAND,
+    Kolonne.AVTALT_AKTIVITET
 ];
 
-const oppdater = (state: ValgteKolonnerState, standardAntall?: number) =>
-    valgteKolonnerReducer(state, {type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV, kolonner: mulige, standardAntall});
-
-const velg = (state: ValgteKolonnerState, kolonne: Kolonne) =>
-    valgteKolonnerReducer(state, {type: ActionTypeKeys.VELG_ALTERNATIV, kolonne});
+const oppdater = (state: ValgteKolonnerState, kolonner: Kolonne[] = mulige) =>
+    valgteKolonnerReducer(state, {type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV, kolonner});
 
 const avvelg = (state: ValgteKolonnerState, kolonne: Kolonne) =>
     valgteKolonnerReducer(state, {type: ActionTypeKeys.AVVELG_ALTERNATIV, kolonne});
 
 describe('valgteKolonnerReducer OPPDATER_VALGTE_ALTERNATIV', () => {
     it('bruker standardantall når brukeren ikke har valgt kolonner selv', () => {
-        expect(oppdater(initialStateMinOversikt, 5).valgte).toHaveLength(5);
-    });
-
-    it('bruker 3 som standard når standardantall mangler', () => {
-        expect(oppdater(initialStateMinOversikt).valgte).toHaveLength(3);
+        expect(oppdater(initialStateMinOversikt).valgte).toHaveLength(STANDARD_ANTALL_KOLONNER);
     });
 
     it('bruker standardantall selv om færre kolonner var mulige ved forrige oppdatering', () => {
-        const medFaMulige = valgteKolonnerReducer(initialStateMinOversikt, {
-            type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV,
-            kolonner: mulige.slice(0, 2),
-            standardAntall: 5
-        });
-        expect(oppdater(medFaMulige, 5).valgte).toHaveLength(5);
+        const medFaMulige = oppdater(initialStateMinOversikt, mulige.slice(0, 2));
+        expect(oppdater(medFaMulige).valgte).toHaveLength(STANDARD_ANTALL_KOLONNER);
     });
 
-    it('beholder antall brukeren har valgt selv om det er færre enn standard', () => {
-        const state = avvelg(oppdater(initialStateMinOversikt, 5), mulige[0]);
-        expect(oppdater(state, 5).valgte).toHaveLength(4);
-    });
-
-    it('beholder antall brukeren har valgt selv om det er flere enn standard', () => {
-        let state = oppdater(initialStateMinOversikt, 3);
-        state = velg(velg(velg(velg(state, mulige[3]), mulige[4]), mulige[5]), mulige[6]);
-        expect(oppdater(state, 3).valgte).toHaveLength(7);
-    });
-});
-
-describe('antallKolonnerForSkjermbredde', () => {
-    it.each([
-        [1280, 3, 4],
-        [1439, 3, 4],
-        [1440, 4, 6],
-        [1919, 4, 6],
-        [1920, 5, 7],
-        [2560, 5, 7]
-    ])('skjermbredde %i gir standard %i og maks %i', (bredde, standard, maks) => {
-        expect(antallKolonnerForSkjermbredde(bredde)).toEqual({standard, maks});
+    it('beholder antall brukeren har valgt', () => {
+        let state = oppdater(initialStateMinOversikt);
+        for (const kolonne of mulige.slice(0, 4)) {
+            state = avvelg(state, kolonne);
+        }
+        expect(oppdater(state).valgte).toHaveLength(STANDARD_ANTALL_KOLONNER - 4);
     });
 });
