@@ -87,6 +87,9 @@ describe('Diverse', () => {
     });
 
     it('Velg andre kolonner', () => {
+        // Under 1440px er standard tre kolonner, som testen forventar
+        cy.viewport(1400, 1300);
+
         // Ser åtvaring om at ingen filter er vald
         cy.getByTestId('alertstripe_filtrering').should('be.visible');
 

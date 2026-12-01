@@ -101,6 +101,7 @@ interface ValgteKolonnerAction {
 interface OppdaterValgteKolonnerAction {
     type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV | ActionTypeKeys.OPPDATER_MULIGE_ALTERNATIV;
     kolonner: Kolonne[];
+    standardAntall?: number;
 }
 
 interface LukkInfopanelAction {
@@ -116,22 +117,38 @@ type ValgteKolonnerActions = ValgteKolonnerAction | OppdaterValgteKolonnerAction
 export interface ValgteKolonnerState {
     valgte: Kolonne[];
     mulige: Kolonne[];
+    antallValgtAvBruker: number;
     lukketInfopanel: boolean;
 }
 
 export const initialStateEnhetensOversikt: ValgteKolonnerState = {
     valgte: [],
     mulige: [],
+    antallValgtAvBruker: 0,
     lukketInfopanel: false
 };
 
 export const initialStateMinOversikt: ValgteKolonnerState = {
     valgte: [],
     mulige: [],
+    antallValgtAvBruker: 0,
     lukketInfopanel: false
 };
 
-const STANDARD_ANTALL_VALGTE_KOLONNER = 3;
+interface AntallKolonner {
+    standard: number;
+    maks: number;
+}
+
+export function antallKolonnerForSkjermbredde(skjermbredde: number): AntallKolonner {
+    if (skjermbredde >= 1920) {
+        return {standard: 8, maks: 8};
+    }
+    if (skjermbredde >= 1440) {
+        return {standard: 7, maks: 8};
+    }
+    return {standard: 5, maks: 8};
+}
 
 function addIfNotExists(kolonne: Kolonne, kolonner: Kolonne[]): Kolonne[] {
     if (kolonner.includes(kolonne)) {
@@ -142,15 +159,18 @@ function addIfNotExists(kolonne: Kolonne, kolonner: Kolonne[]): Kolonne[] {
 
 export function valgteKolonnerReducer(state = initialStateMinOversikt, action: ValgteKolonnerActions) {
     switch (action.type) {
-        case ActionTypeKeys.VELG_ALTERNATIV:
-            return {...state, valgte: addIfNotExists(action.kolonne, state.valgte)};
-        case ActionTypeKeys.AVVELG_ALTERNATIV:
-            return {...state, valgte: state.valgte.filter(alternativ => alternativ !== action.kolonne)};
-        case ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV:
-            return {
-                ...state,
-                valgte: action.kolonner.slice(0, Math.max(STANDARD_ANTALL_VALGTE_KOLONNER, state.valgte.length))
-            };
+        case ActionTypeKeys.VELG_ALTERNATIV: {
+            const valgte = addIfNotExists(action.kolonne, state.valgte);
+            return {...state, valgte, antallValgtAvBruker: valgte.length};
+        }
+        case ActionTypeKeys.AVVELG_ALTERNATIV: {
+            const valgte = state.valgte.filter(alternativ => alternativ !== action.kolonne);
+            return {...state, valgte, antallValgtAvBruker: valgte.length};
+        }
+        case ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV: {
+            const antall = state.antallValgtAvBruker || (action.standardAntall ?? 3);
+            return {...state, valgte: action.kolonner.slice(0, antall)};
+        }
         case ActionTypeKeys.OPPDATER_MULIGE_ALTERNATIV:
             return {...state, mulige: action.kolonner};
         case ActionTypeKeys.LUKK_INFOPANEL:
@@ -187,6 +207,7 @@ export const oppdaterKolonneAlternativer = (
     dispatch({
         type: ActionTypeKeys.OPPDATER_VALGTE_ALTERNATIV,
         kolonner: nyeMuligeAlternativer,
+        standardAntall: antallKolonnerForSkjermbredde(window.innerWidth).standard,
         name: oversiktType
     });
 };

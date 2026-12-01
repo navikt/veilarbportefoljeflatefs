@@ -1,10 +1,15 @@
 import {useSelector} from 'react-redux';
-import {avvelgAlternativ, Kolonne, OversiktType, velgAlternativ} from '../../../ducks/ui/valgte-kolonner';
+import {
+    antallKolonnerForSkjermbredde,
+    avvelgAlternativ,
+    Kolonne,
+    OversiktType,
+    velgAlternativ
+} from '../../../ducks/ui/valgte-kolonner';
 import {selectMuligeAlternativer, selectValgteAlternativer} from '../../../ducks/ui/valgte-kolonner-selectors';
 import {VelgKolonnerRad} from './velg-kolonner-rad';
 import {AppState} from '../../../reducer';
-import {useFeatureSelector} from '../../../hooks/redux/use-feature-selector';
-import {LA_VEILEDER_VISE_FLERE_ENN_TRE_KOLONNER_SAMTIDIG} from '../../../konstanter';
+import {useWindowWidth} from '../../../hooks/use-window-width';
 
 import {useAppDispatch} from '../../../hooks/redux/use-app-dispatch';
 
@@ -13,15 +18,11 @@ interface ValgteKolonnerProps {
 }
 
 export function VelgKolonnerListe({oversiktType}: ValgteKolonnerProps) {
-    const laVeilederViseFlereEnnTreKolonnerSamtidig = useFeatureSelector()(
-        LA_VEILEDER_VISE_FLERE_ENN_TRE_KOLONNER_SAMTIDIG
-    );
+    const maksAntallKolonner = antallKolonnerForSkjermbredde(useWindowWidth()).maks;
 
     const valgteAlternativ = useSelector((state: AppState) => selectValgteAlternativer(state, oversiktType));
     const muligeAlternativer = useSelector((state: AppState) => selectMuligeAlternativer(state, oversiktType));
-    const harLovTilAVelgeFlereKolonner = laVeilederViseFlereEnnTreKolonnerSamtidig
-        ? valgteAlternativ.length >= 7
-        : valgteAlternativ.length >= 3;
+    const harNaddMaksAntallKolonner = valgteAlternativ.length >= maksAntallKolonner;
 
     const dispatch = useAppDispatch();
 
@@ -48,7 +49,7 @@ export function VelgKolonnerListe({oversiktType}: ValgteKolonnerProps) {
                     key={kolonne}
                     kolonne={kolonne}
                     valgt={erValgt(kolonne)}
-                    disabled={harLovTilAVelgeFlereKolonner && !erValgt(kolonne)}
+                    disabled={harNaddMaksAntallKolonner && !erValgt(kolonne)}
                     onChange={handleChange}
                     oversiktType={oversiktType}
                 />

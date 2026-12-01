@@ -106,6 +106,9 @@ describe('Filter', () => {
     });
 
     it('Hendelser-filterform - Enhetens oversikt', () => {
+        // Under 1440px er standard tre kolonner, som testen forventar
+        cy.viewport(1400, 1300);
+
         // Kolonner ved starten av testen: Etternavn, Fødselsnr, Oppfølging startet, Siste endring, Dato siste endring
         const tallPaKolonnerVedStart = 5;
 
@@ -356,5 +359,4 @@ describe('Filter', () => {
         cy.getByTestId('checkbox-filterform_nullstill-knapp').click();
         cy.getByTestIdPrefix('filtreringlabel_').should('have.length', 0);
     });
-
 });
