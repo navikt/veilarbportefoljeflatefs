@@ -565,7 +565,7 @@ GRID
 .veilarbportefoljeflatefs .side-storrelse {
     margin: 0 auto;
     padding: 0 var(--side-padding-x-akse);
-    max-width: 1809px;
+    max-width: 1920px;
     display: grid;
     grid-template-rows: auto 1fr;
 }

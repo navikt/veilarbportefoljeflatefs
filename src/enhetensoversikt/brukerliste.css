@@ -53,9 +53,16 @@
 }
 
 .veilarbportefoljeflatefs .brukerliste__innhold {
-    width: 70%;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     align-items: center;
+}
+
+/* min-width: 0 gjør at header og rader får lik kolonnebredde uavhengig av innholdet. */
+.veilarbportefoljeflatefs .brukerliste__innhold > .col {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .veilarbportefoljeflatefs .fargekategori-tabellrad-knapp {
@@ -75,15 +82,16 @@
 
 .veilarbportefoljeflatefs .brukerliste__gutter-right {
     display: flex;
-    flex-grow: 1;
+    flex: 0 0 clamp(8rem, 13%, 12rem);
     align-items: center;
-    width: 4rem;
     gap: 0.2rem;
 }
 
 .veilarbportefoljeflatefs .brukerliste__etiketter {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
     gap: 0.2rem;
 }
 
@@ -102,9 +110,6 @@
 @media (max-width: 1400px) {
     .veilarbportefoljeflatefs .brukerliste__etiketter {
         flex-direction: column;
-    }
-
-    .veilarbportefoljeflatefs .brukerliste__etiketter .navds-tag {
-        width: fit-content;
+        align-items: flex-start;
     }
 }

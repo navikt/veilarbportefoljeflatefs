@@ -59,7 +59,7 @@ function addHvis(kolonne: Kolonne, add: boolean): Kolonne[] {
 }
 
 function harValgtMinstEnAktivitet(aktiviteter: AktiviteterFilternokler): boolean {
-    return Object.entries(aktiviteter).filter(([_, value]) => value === AktiviteterValg.JA).length >= 1;
+    return Object.values(aktiviteter).some(value => value === AktiviteterValg.JA);
 }
 
 export function getFiltreringState(state: AppState, oversiktType: OversiktType): FiltervalgModell {
