@@ -134,8 +134,8 @@ export const initialStateMinOversikt: ValgteKolonnerState = {
     lukketInfopanel: false
 };
 
-export const STANDARD_ANTALL_KOLONNER = 7;
-export const MAKS_ANTALL_KOLONNER = 7;
+export const STANDARD_ANTALL_KOLONNER = 5;
+export const MAKS_ANTALL_KOLONNER = 8;
 
 function addIfNotExists(kolonne: Kolonne, kolonner: Kolonne[]): Kolonne[] {
     if (kolonner.includes(kolonne)) {
