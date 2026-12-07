@@ -20,7 +20,9 @@ const mapErrorToText = (okFnrs: string[], errorFnrs: string[], status: number | 
         if (status === 403) return `Du har ikke tilgang til å oppdatere kategori.`;
         if (status === 500) return `Noe gikk galt, prøv igjen senere.`;
     } else if (bareEnFeilet) {
-        return <BodyShort>Kunne ikke oppdatere kategori for person med fødselsnummer '{errorFnrs[0]}'</BodyShort>;
+        return (
+            <BodyShort>Kunne ikke oppdatere kategori for person med fødselsnummer &apos;{errorFnrs[0]}&apos;</BodyShort>
+        );
     }
 
     return (
@@ -29,7 +31,9 @@ const mapErrorToText = (okFnrs: string[], errorFnrs: string[], status: number | 
                 Kunne ikke oppdatere kategori på følgende personer:
             </Heading>
             <List as="ul" size="small">
-                {errorFnrs?.map(fnr => <List.Item key={fnr}>{fnr}</List.Item>)}
+                {errorFnrs?.map(fnr => (
+                    <List.Item key={fnr}>{fnr}</List.Item>
+                ))}
             </List>
         </>
     );

@@ -69,13 +69,12 @@ export function LagreNyttMineFilter({lukkModal, oversiktType}: LagreNyttMineFilt
                 data-testid="lagre-nytt-filter_modal_form"
                 data-widget="accessible-autocomplete"
             >
-                <BodyShort size="small">Du vil finne igjen filteret under "Mine filter".</BodyShort>
+                <BodyShort size="small">Du vil finne igjen filteret under &quot;Mine filter&quot;.</BodyShort>
                 <TextField
                     label="Navn:"
                     value={filterNavn}
                     onChange={e => setFilterNavn(e.target.value)}
                     error={feilmelding.filterNavn}
-                    autoFocus
                     data-testid="lagre-nytt-filter_modal_navn-input"
                     size="small"
                 />
