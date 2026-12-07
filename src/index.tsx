@@ -1,4 +1,5 @@
 import {createRoot} from 'react-dom/client';
+import {WebSocketNetworkFrame} from 'msw/experimental';
 import {initializeFaro, WebVitalsInstrumentation} from '@grafana/faro-web-sdk';
 import Application from './application';
 import {ErrorBoundary} from './components/error-boundary/error-boundary';
@@ -32,11 +33,14 @@ if (env.isDemo) {
         worker
             .start({
                 serviceWorker: {url: `${import.meta.env.BASE_URL}mockServiceWorker.js`},
-                onUnhandledRequest(req, print) {
-                    if (req.url.startsWith('wss://modiacontextholder.intern.dev.nav.no/ws')) {
+                onUnhandledFrame({frame, defaults}) {
+                    if (
+                        frame instanceof WebSocketNetworkFrame &&
+                        frame.data.connection.client.url.href.startsWith('wss://modiacontextholder.intern.dev.nav.no/ws')
+                    ) {
                         return; // ignore websocket handshake warnings
                     }
-                    print.warning();
+                    defaults.warn();
                 }
             })
             .then(() => renderApp())
