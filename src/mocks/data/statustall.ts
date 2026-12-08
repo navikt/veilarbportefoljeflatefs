@@ -32,7 +32,6 @@ export const statustallVeileder: {statustall: StatustallVeileder} = {
 
 export const statustallEnhet: {
     statustallMedBrukerinnsyn: StatustallInnhold;
-    statustallUtenBrukerinnsyn: StatustallInnhold;
 } = {
     statustallMedBrukerinnsyn: {
         totalt: portefolje.length,
@@ -51,25 +50,6 @@ export const statustallEnhet: {
         iavtaltAktivitet: 2323,
         trengerOppfolgingsvedtak: 84,
         underVurdering: 14,
-        mineHuskelapper: 16
-    },
-    statustallUtenBrukerinnsyn: {
-        totalt: portefolje.length,
-        ufordelteBrukere: 2,
-        nyeBrukereForVeileder: 2,
-        venterPaSvarFraNAV: 2,
-        venterPaSvarFraBruker: 2,
-        moterMedNAVIdag: 2,
-        tiltakshendelser: 2,
-        utgatteVarsel: 2,
-        udelteSamtalereferat: 5,
-        kandidatForUtmelding: 2,
-        cvKanDelesStillingFraNav: 2,
-        utlopteAktiviteter: 2,
-        ikkeIavtaltAktivitet: 2,
-        iavtaltAktivitet: 2,
-        trengerOppfolgingsvedtak: 4,
-        underVurdering: 2,
         mineHuskelapper: 16
     }
 };
