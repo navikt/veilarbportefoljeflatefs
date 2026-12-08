@@ -1,4 +1,6 @@
-import {delay, http, HttpResponse, RequestHandler} from 'msw';
+import type {RequestHandler} from 'msw';
+import {http, HttpResponse} from 'msw/http';
+import {delay} from 'msw/utils/delay';
 import {innloggetVeileder} from '../data/innloggetVeileder';
 import {withAuth} from './auth';
 import {DEFAULT_DELAY_MILLISECONDS} from '../constants';

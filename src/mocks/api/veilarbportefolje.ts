@@ -1,4 +1,6 @@
-import {delay, http, HttpResponse, RequestHandler} from 'msw';
+import type {RequestHandler} from 'msw';
+import {http, HttpResponse} from 'msw/http';
+import {delay} from 'msw/utils/delay';
 import {fakerNB_NO as faker} from '@faker-js/faker';
 import {innloggetVeileder} from '../data/innloggetVeileder';
 import {foedelandListMockData} from '../data/foedeland';
