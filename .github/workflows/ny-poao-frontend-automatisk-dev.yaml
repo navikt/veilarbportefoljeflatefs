@@ -1,0 +1,167 @@
+name: Update poao-frontend in dev
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-poao-frontend-dev
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Update release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import subprocess
+          from urllib.parse import urlencode
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          repo = f"repos/{repository}"
+          source = "navikt/poao-frontend"
+          branch = "chore/update-poao-frontend-dev"
+          ref = f"refs/heads/{branch}"
+          target = ".nais/obo-nais-dev.yaml"
+          bot = "github-actions[bot]"
+          marker = "<!-- update-poao-frontend-dev -->"
+          tag_pattern = r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}_[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}"
+          image = "europe-north1-docker.pkg.dev/nais-management-233d/poao/poao-frontend"
+          image_pattern = re.compile(
+              rf"^  image:[ \t]+{re.escape(image)}:(?P<tag>{tag_pattern})(?=[ \t]*$)",
+              re.MULTILINE,
+          )
+
+          def api(endpoint, method="GET", payload=None):
+              args = ["gh", "api", "--method", method, endpoint]
+              if payload is not None:
+                  args += ["--input", "-"]
+              return json.loads(subprocess.check_output(
+                  args, input=json.dumps(payload) if payload is not None else None, text=True
+              ))
+
+          def summary(message):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+                  print(message, file=output)
+
+          def manifest(sha):
+              file = api(f"{repo}/contents/{target}?ref={sha}")
+              if file["type"] != "file" or file["encoding"] != "base64":
+                  raise SystemExit(f"Expected a base64-encoded file at {target}.")
+              text = base64.b64decode(file["content"]).decode("utf-8")
+              matches = list(image_pattern.finditer(text))
+              if len(matches) != 1 or len(re.findall(r"^  image:", text, re.MULTILINE)) != 1:
+                  raise SystemExit(f"Expected exactly one pinned poao-frontend image in {target}.")
+              return text, matches[0]
+
+          def replace_tag(text, match, tag):
+              start, end = match.span("tag")
+              return text[:start] + tag + text[end:]
+
+          release = api(f"repos/{source}/releases/latest")
+          tag = release["tag_name"]
+          if (
+              release["draft"] or release["prerelease"]
+              or not isinstance(tag, str) or not re.fullmatch(tag_pattern, tag)
+          ):
+              raise SystemExit("Expected a stable poao-frontend release with a valid image tag.")
+
+          base_sha = api(f"{repo}/git/ref/heads/main")["object"]["sha"]
+          base_text, base_image = manifest(base_sha)
+          current_tag = base_image["tag"]
+
+          query = urlencode({"state": "open", "head": f"{repository.split('/')[0]}:{branch}"})
+          prs = api(f"{repo}/pulls?{query}")
+          if len(prs) > 1 or any(
+              pr["base"]["ref"] != "main"
+              or pr["user"]["login"] != bot
+              or marker not in (pr["body"] or "")
+              or pr["head"]["repo"]["full_name"] != repository
+              for pr in prs
+          ):
+              raise SystemExit(f"Unexpected pull request from {branch}.")
+          pr = prs[0] if prs else None
+          if current_tag == tag:
+              if pr:
+                  api(f"{repo}/pulls/{pr['number']}", "PATCH", {"state": "closed"})
+              summary(f"Dev already uses `{tag}`. No new pull request.")
+              raise SystemExit(0)
+
+          refs = api(f"{repo}/git/matching-refs/heads/{branch}")
+          head_sha = next((item["object"]["sha"] for item in refs if item["ref"] == ref), None)
+          if pr and head_sha != pr["head"]["sha"]:
+              raise SystemExit("The update branch changed while reading the pull request. Retry.")
+
+          desired = replace_tag(base_text, base_image, tag)
+          title = f"Oppdater poao-frontend i dev til {tag}"
+          if head_sha is None:
+              api(f"{repo}/git/refs", "POST", {"ref": ref, "sha": base_sha})
+              head_sha = base_sha
+          else:
+              comparison = api(f"{repo}/compare/{base_sha}...{head_sha}?per_page=100")
+              commits = comparison["commits"]
+              if len(commits) != comparison["total_commits"] or any(
+                  (commit["author"] or {}).get("login") != bot
+                  or not commit["commit"]["verification"]["verified"]
+                  for commit in commits
+              ) or any(file["filename"] != target for file in comparison["files"]):
+                  raise SystemExit(f"{branch} contains changes not made by this workflow.")
+
+          branch_text, branch_image = manifest(head_sha)
+          if replace_tag(branch_text, branch_image, tag) != desired:
+              raise SystemExit(f"{target} has diverged from main. Check {branch} before retrying.")
+          if branch_text != desired:
+              # GitHub signs API commits. Using the expected HEAD also protects concurrent edits.
+              result = api("graphql", "POST", {
+                  "query": """
+                    mutation($input: CreateCommitOnBranchInput!) {
+                      createCommitOnBranch(input: $input) { commit { oid } }
+                    }
+                  """,
+                  "variables": {"input": {
+                      "branch": {"repositoryNameWithOwner": repository, "branchName": branch},
+                      "expectedHeadOid": head_sha,
+                      "message": {"headline": title},
+                      "fileChanges": {"additions": [{
+                          "path": target,
+                          "contents": base64.b64encode(desired.encode("utf-8")).decode("ascii"),
+                      }]},
+                  }},
+              })
+              head_sha = result["data"]["createCommitOnBranch"]["commit"]["oid"]
+
+          if (
+              api(f"{repo}/git/ref/heads/{branch}")["object"]["sha"] != head_sha
+              or api(f"{repo}/git/ref/heads/main")["object"]["sha"] != base_sha
+          ):
+              raise SystemExit("A branch changed while preparing the update. Retry.")
+
+          body = (
+              f"{marker}\n"
+              f"Oppdaterer dev fra `{current_tag}` til "
+              f"[`{tag}`](https://github.com/{source}/releases/tag/{tag}). "
+              "Merge av PR-en starter vanlig deploy til dev. Produksjon er uendret."
+          )
+          if pr is None:
+              pr = api(f"{repo}/pulls", "POST", {
+                  "base": "main", "head": branch, "title": title, "body": body,
+              })
+          elif pr["title"] != title or pr["body"] != body:
+              api(f"{repo}/pulls/{pr['number']}", "PATCH", {"title": title, "body": body})
+          summary(f"Dev: `{current_tag}` to `{tag}`. [Pull request]({pr['html_url']})")
+          PY
