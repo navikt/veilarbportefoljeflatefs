@@ -18,7 +18,7 @@ export const LenkeDataCellType = ({
     lenketekst,
     erAbsoluttLenke = false,
     enhetId,
-    skalVises = true,
+    skalVises,
     className
 }: Props) => {
     if (!skalVises) {

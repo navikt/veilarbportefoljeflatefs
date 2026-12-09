@@ -7,7 +7,7 @@ interface Props extends DataCellTypeProps {
     tekst: string;
 }
 
-export function TekstDataCellType({tekst, skalVises = true, className}: Props) {
+export function TekstDataCellType({tekst, skalVises, className}: Props) {
     if (!skalVises) {
         return null;
     }

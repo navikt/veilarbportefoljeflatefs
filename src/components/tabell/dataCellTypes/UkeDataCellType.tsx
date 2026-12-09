@@ -6,7 +6,7 @@ interface Props extends DataCellTypeProps {
     minVal: number;
 }
 
-export function UkeDataCellType({ukerIgjen, minVal, skalVises = true, className}: Props) {
+export function UkeDataCellType({ukerIgjen, minVal, skalVises, className}: Props) {
     if (!skalVises) {
         return null;
     }
