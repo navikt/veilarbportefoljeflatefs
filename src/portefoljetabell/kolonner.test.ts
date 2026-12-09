@@ -1,4 +1,4 @@
-import {hentSynligeKolonner} from './kolonner';
+import {hentKolonner, KolonneKontekst} from './kolonner';
 import {Kolonne} from '../ducks/ui/valgte-kolonner';
 import {initialState} from '../ducks/filtrering';
 import {Filtervalg, FiltervalgModell} from '../typer/filtervalg-modell';
@@ -10,12 +10,24 @@ const medFerdigfilter = (...ferdigfilter: string[]): FiltervalgModell => ({
     [Filtervalg.ferdigfilterListe]: ferdigfilter
 });
 
-const ider = (valgte: Kolonne[], filtervalg: FiltervalgModell = initialState) =>
-    hentSynligeKolonner(valgte, filtervalg).map(kolonne => kolonne.id);
+const kolonnerFor = (valgteKolonner: Kolonne[], filtervalg: FiltervalgModell = initialState) =>
+    hentKolonner({
+        filtervalg,
+        enhetId: '',
+        valgteKolonner,
+        geografiskBosted: new Map(),
+        tolkbehovSpraak: new Map(),
+        veiledere: [],
+        erMinOversikt: false,
+        visFargekategori: false
+    } satisfies KolonneKontekst);
 
-describe('hentSynligeKolonner', () => {
+const ider = (valgte: Kolonne[], filtervalg: FiltervalgModell = initialState) =>
+    kolonnerFor(valgte, filtervalg).map(kolonne => kolonne.id);
+
+describe('hentKolonner', () => {
     it('viser alltid navn og fødselsnummer', () => {
-        expect(ider([])).toEqual(['navn', 'fnr']);
+        expect(ider([])).toEqual(['navn', 'fnr', 'etiketter']);
     });
 
     it('viser bare valgte kolonner, i registerets rekkefølge', () => {
@@ -24,7 +36,8 @@ describe('hentSynligeKolonner', () => {
             'fnr',
             'oppfolging-startet',
             'veileder',
-            'navident'
+            'navident',
+            'etiketter'
         ]);
     });
 
@@ -36,17 +49,16 @@ describe('hentSynligeKolonner', () => {
     });
 
     it('bruker filteravhengig tittel og sortering', () => {
-        const utenFilter = hentSynligeKolonner([Kolonne.FILTERHENDELSE_LENKE], initialState).find(
+        const utenFilter = kolonnerFor([Kolonne.FILTERHENDELSE_LENKE]).find(
             kolonne => kolonne.id === 'filterhendelse-lenke'
         );
-        const medFilter = hentSynligeKolonner(
-            [Kolonne.FILTERHENDELSE_LENKE],
-            medFerdigfilter(KANDIDAT_FOR_UTMELDING)
-        ).find(kolonne => kolonne.id === 'filterhendelse-lenke');
+        const medFilter = kolonnerFor([Kolonne.FILTERHENDELSE_LENKE], medFerdigfilter(KANDIDAT_FOR_UTMELDING)).find(
+            kolonne => kolonne.id === 'filterhendelse-lenke'
+        );
 
-        expect(utenFilter?.tittel).toBe('Hendelse');
+        expect(utenFilter?.header).toBe('Hendelse');
         expect(utenFilter?.sorteringsfelt).toBeUndefined();
-        expect(medFilter?.tittel).toBe('Årsak til avslutning');
+        expect(medFilter?.header).toBe('Årsak til avslutning');
         expect(medFilter?.sorteringsfelt).toBe(Sorteringsfelt.FILTERHENDELSE_BESKRIVELSE_ENUM);
     });
 });

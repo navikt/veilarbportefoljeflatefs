@@ -1,26 +1,24 @@
-import {CSSProperties, useMemo} from 'react';
+import {CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {useSelector} from 'react-redux';
-import {SortState, Table} from '@navikt/ds-react';
-import VelgalleCheckboks from '../components/toolbar/velgalle-checkboks';
-import FargekategoriIkonTomtBokmerke from '../components/ikoner/fargekategorier/Fargekategoriikon_bokmerke.svg?react';
-import HuskelappIkon from '../components/ikoner/huskelapp/Huskelappikon.svg?react';
+import {BodyShort} from '@navikt/ds-react';
+import {DataGrid} from '@navikt/ds-react/PREVIEW/DataGrid';
+import {HuskelappPanelvisning} from '../minoversikt/huskelapp/panelvisning/HuskelappPanelvisning';
 import {OversiktType} from '../ducks/ui/valgte-kolonner';
-import {skalViseFargekategoriKolonne} from '../ducks/ui/valgte-kolonner-selectors';
-import {settBrukerSomMarkert} from '../ducks/portefolje';
+import {hentHuskelappForBruker, settBrukerSomMarkert} from '../ducks/portefolje';
+import {nullstillBrukerfeil} from '../ducks/brukerfeilmelding';
 import {STATUS} from '../ducks/utils';
 import {AppState} from '../reducer';
 import {usePortefoljeSelector} from '../hooks/redux/use-portefolje-selector';
 import {useSetPortefoljeSortering} from '../hooks/portefolje/use-sett-sortering';
 import {useBrukerIKontekstSelector} from '../hooks/redux/use-bruker-i-kontekst-selector';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
-import {useGeografiskbostedSelector} from '../hooks/redux/use-geografiskbosted-selector';
-import {useTolkbehovSelector} from '../hooks/redux/use-tolkbehovspraak-selector';
 import {useOnUnmount} from '../hooks/use-on-unmount';
 import {updateLastPath} from '../utils/url-utils';
-import {Innholdslaster} from '../innholdslaster/innholdslaster';
-import {Sorteringsfelt, Sorteringsrekkefolge} from '../typer/kolonnesortering';
-import {hentSynligeKolonner, KolonneKontekst} from './kolonner';
-import {PortefoljeTabellRad} from './data-celler/PortefoljeTabellRad';
+import {getFeilmeldingForReducer} from '../innholdslaster/get-feilmelding-for-reducer';
+import {loggVisningAvAlert} from '../umami/logg-visning-av-alert';
+import {BrukerModell} from '../typer/bruker-modell';
+import {tilDataGridSortering} from './kolonner';
+import {useKolonner} from './use-kolonner';
 import './portefoljetabell.css';
 
 interface Props {
@@ -28,56 +26,37 @@ interface Props {
     stickyTop?: number;
 }
 
-function tilAkselSortering(
-    sorteringsfelt: Sorteringsfelt | null | undefined,
-    rekkefolge: Sorteringsrekkefolge | null | undefined
-): SortState | undefined {
-    if (!sorteringsfelt || sorteringsfelt === Sorteringsfelt.IKKE_SATT) {
-        return undefined;
-    }
-    const direction =
-        rekkefolge === Sorteringsrekkefolge.stigende
-            ? 'ascending'
-            : rekkefolge === Sorteringsrekkefolge.synkende
-              ? 'descending'
-              : 'none';
-    return {orderBy: sorteringsfelt, direction};
-}
+const innstillinger: DataGrid.Settings = {
+    zebraStripes: true,
+    textSize: 'small',
+    rowDensity: 'tight',
+    columnDividers: true,
+    truncateContent: false
+};
 
 export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     const dispatch = useAppDispatch();
     const forrigeBruker = useBrukerIKontekstSelector();
-    const {brukerModell, enhetId, filtervalg, valgteKolonner, portefolje, sorteringsfelt, sorteringsrekkefolge} =
+    const {brukerModell, enhetId, portefolje, sorteringsfelt, sorteringsrekkefolge} =
         usePortefoljeSelector(oversiktType);
     const veiledere = useSelector((state: AppState) => state.veiledere);
-    const geografiskBosted = useGeografiskbostedSelector();
-    const tolkbehovSpraak = useTolkbehovSelector();
     const settSortering = useSetPortefoljeSortering(oversiktType);
+    const kolonner = useKolonner(oversiktType);
+    const [apneHuskelapper, setApneHuskelapper] = useState<string[]>([]);
+    const tabellRef = useRef<HTMLTableElement>(null);
 
     const erMinOversikt = oversiktType === OversiktType.minOversikt;
-    const visFargekategori = erMinOversikt || skalViseFargekategoriKolonne(filtervalg, oversiktType);
-
-    const synligeKolonner = useMemo(
-        () => hentSynligeKolonner(valgteKolonner.valgte, filtervalg),
-        [valgteKolonner.valgte, filtervalg]
-    );
-
-    const kontekst: KolonneKontekst = useMemo(
-        () => ({
-            filtervalg,
-            enhetId: enhetId ?? '',
-            valgteKolonner: valgteKolonner.valgte,
-            geografiskBosted,
-            tolkbehovSpraak,
-            veiledere: veiledere.data.veilederListe
-        }),
-        [filtervalg, enhetId, valgteKolonner.valgte, geografiskBosted, tolkbehovSpraak, veiledere.data.veilederListe]
-    );
-
     const tilordningerStatus = portefolje.tilordningerstatus !== STATUS.RELOADING ? STATUS.OK : STATUS.RELOADING;
     const avhengigheter = erMinOversikt
         ? [portefolje, {status: tilordningerStatus}]
         : [portefolje, veiledere, {status: tilordningerStatus}];
+    const feilendeAvhengighet = avhengigheter.find(avhengighet => avhengighet.status === STATUS.ERROR);
+    const feilmelding = feilendeAvhengighet
+        ? (getFeilmeldingForReducer(feilendeAvhengighet) ?? 'Det skjedde en feil ved innlastningen av data')
+        : undefined;
+
+    const brukere = useMemo(() => (enhetId && !feilmelding ? brukerModell : []), [enhetId, feilmelding, brukerModell]);
+    const markerteBrukere = useMemo(() => brukere.filter(b => b.markert).map(b => b.guid), [brukere]);
 
     useOnUnmount(() => {
         if (erMinOversikt) {
@@ -85,81 +64,79 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
         }
     });
 
-    const settMarkert = (fnr: string, markert: boolean) => dispatch(settBrukerSomMarkert(fnr, markert));
+    useEffect(() => {
+        if (feilmelding) {
+            loggVisningAvAlert({variant: 'error', tekst: feilmelding});
+        }
+    }, [feilmelding]);
+
+    const forrigeBrukerVises = brukere.some(bruker => bruker.fnr === forrigeBruker);
+    useLayoutEffect(() => {
+        if (forrigeBrukerVises) {
+            tabellRef.current?.querySelector('[data-forrige-bruker]')?.closest('tr')?.scrollIntoView({block: 'center'});
+        }
+    }, [forrigeBrukerVises]);
+
+    const markerBrukere = (ider: string[]) => {
+        brukere
+            .filter(bruker => bruker.markert !== ider.includes(bruker.guid))
+            .forEach(bruker => dispatch(settBrukerSomMarkert(bruker.guid, !bruker.markert)));
+        dispatch(nullstillBrukerfeil());
+    };
+
+    const apneHuskelapp = (fnrListe: string[]) => {
+        fnrListe
+            .filter(fnr => !apneHuskelapper.includes(fnr))
+            .forEach(fnr => dispatch(hentHuskelappForBruker(fnr, enhetId!)));
+        setApneHuskelapper(fnrListe);
+    };
 
     return (
-        <Innholdslaster avhengigheter={avhengigheter}>
-            <Table
-                size="small"
-                className="portefoljetabell"
-                style={{'--portefoljetabell-sticky-top': `${stickyTop}px`} as CSSProperties}
-                data-testid="portefoljetabell"
-                sort={tilAkselSortering(sorteringsfelt, sorteringsrekkefolge)}
-                onSortChange={settSortering}
-                zebraStripes
-                stickyHeader
+        <div
+            className="portefoljetabell"
+            style={{'--portefoljetabell-sticky-top': `${stickyTop}px`} as CSSProperties}
+            data-testid="portefoljetabell"
+        >
+            <DataGrid
+                columns={kolonner}
+                data={brukere}
+                getRowId={bruker => bruker.guid}
+                isLoading={!feilmelding && avhengigheter.some(avhengighet => avhengighet.status !== STATUS.OK)}
+                settings={innstillinger}
+                selection={{
+                    mode: 'multiple',
+                    selectedRowIds: markerteBrukere,
+                    onSelectedRowIdsChange: markerBrukere,
+                    enableRowSelection: ({row}) => row.fnr !== ''
+                }}
             >
-                <Table.Header>
-                    <Table.Row>
-                        <Table.HeaderCell className="portefoljetabell__checkbokscelle">
-                            <VelgalleCheckboks />
-                        </Table.HeaderCell>
-                        {visFargekategori && (
-                            <Table.ColumnHeader
-                                sortable
-                                sortKey={Sorteringsfelt.FARGEKATEGORI}
-                                title="Fargekategori-sortering"
-                                aria-label="Fargekategori"
-                                className="portefoljetabell__ikoncelle"
-                            >
-                                <FargekategoriIkonTomtBokmerke aria-hidden />
-                            </Table.ColumnHeader>
-                        )}
-                        {erMinOversikt && (
-                            <Table.ColumnHeader
-                                sortable
-                                sortKey={Sorteringsfelt.HUSKELAPP}
-                                title="Huskelapp-sortering"
-                                aria-label="Huskelapp"
-                                className="portefoljetabell__ikoncelle"
-                            >
-                                <HuskelappIkon aria-hidden />
-                            </Table.ColumnHeader>
-                        )}
-                        {synligeKolonner.map(kolonne => (
-                            <Table.ColumnHeader
-                                key={kolonne.id}
-                                align={kolonne.justering}
-                                sortable={!!kolonne.sorteringsfelt}
-                                sortKey={kolonne.sorteringsfelt}
-                                title={kolonne.beskrivelse}
-                                data-testid={`sorteringheader_${kolonne.id}`}
-                                textSize="small"
-                            >
-                                {kolonne.tittel}
-                            </Table.ColumnHeader>
-                        ))}
-                        <Table.HeaderCell aria-label="Etiketter" />
-                        {erMinOversikt && <Table.HeaderCell aria-label="Vis huskelapp" />}
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {enhetId &&
-                        brukerModell.map(brukerModellFelt => (
-                            <PortefoljeTabellRad
-                                key={brukerModellFelt.fnr || brukerModellFelt.guid}
-                                brukerModellFelt={brukerModellFelt}
-                                enhetId={enhetId}
-                                synligeKolonner={synligeKolonner}
-                                kontekst={kontekst}
-                                settMarkert={settMarkert}
-                                varForrigeBruker={forrigeBruker === brukerModellFelt.fnr}
-                                visFargekategori={visFargekategori}
-                                erMinOversikt={erMinOversikt}
-                            />
-                        ))}
-                </Table.Body>
-            </Table>
-        </Innholdslaster>
+                <DataGrid.Table
+                    ref={tabellRef}
+                    layout="fixed"
+                    selectionTrigger="control"
+                    loadingContent={brukere.length > 0 ? {variant: 'overlay'} : {variant: 'skeleton', rows: 10}}
+                    emptyContent={feilmelding ? <BodyShort>Ingen brukere</BodyShort> : 'Ingen brukere'}
+                    sorting={{
+                        sortOrder: tilDataGridSortering(kolonner, sorteringsfelt, sorteringsrekkefolge),
+                        onSortOrderChange: (_, {columnId}) =>
+                            settSortering(kolonner.find(kolonne => kolonne.id === columnId)?.sorteringsfelt),
+                        allowMultiSort: false
+                    }}
+                    detailsPanel={
+                        erMinOversikt
+                            ? {
+                                  getContent: (bruker: BrukerModell) =>
+                                      bruker.huskelapp && (
+                                          <HuskelappPanelvisning huskelapp={bruker.huskelapp} bruker={bruker} />
+                                      ),
+                                  isRowExpandable: (bruker: BrukerModell) => !!bruker.huskelapp,
+                                  expandedRowIds: apneHuskelapper,
+                                  onExpandedRowIdsChange: apneHuskelapp
+                              }
+                            : undefined
+                    }
+                />
+            </DataGrid>
+        </div>
     );
 }
