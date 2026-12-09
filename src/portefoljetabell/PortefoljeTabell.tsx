@@ -79,8 +79,8 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
 
     const markerBrukere = (ider: string[]) => {
         brukere
-            .filter(bruker => bruker.markert !== ider.includes(bruker.guid))
-            .forEach(bruker => dispatch(settBrukerSomMarkert(bruker.guid, !bruker.markert)));
+            .filter(bruker => !!bruker.markert !== ider.includes(bruker.guid))
+            .forEach(bruker => dispatch(settBrukerSomMarkert(bruker.guid, ider.includes(bruker.guid))));
         dispatch(nullstillBrukerfeil());
     };
 

@@ -1,15 +1,53 @@
 .portefoljetabell {
     --portefoljetabell-sticky-top: 0;
     display: flex;
-    max-height: calc(100vh - var(--portefoljetabell-sticky-top));
+    isolation: isolate;
+    max-height: calc(100vh - var(--portefoljetabell-sticky-top) - 2.5rem);
+}
+
+.portefoljetabell .aksel-data-grid {
+    container-type: inline-size;
+}
+
+.portefoljetabell .aksel-data-table__border-wrapper {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.portefoljetabell .aksel-data-table__scroll-wrapper {
+    container-type: normal;
 }
 
 .portefoljetabell .aksel-data-table {
     --__axc-data-table-text-size: var(--ax-font-size-small);
+    min-width: 0;
 }
 
 .portefoljetabell .aksel-data-table__cell {
     vertical-align: middle;
+}
+
+.portefoljetabell .aksel-checkbox__input-wrapper {
+    --__axc-radio-checkbox-marker-size: 1.25rem;
+    --__axc-radio-checkbox-marker-target: 2rem;
+}
+
+.portefoljetabell .aksel-checkbox__input:checked + .aksel-checkbox__icon {
+    left: var(--ax-space-4);
+}
+
+.portefoljetabell .aksel-data-table__th-content {
+    white-space: normal;
+}
+
+.portefoljetabell .aksel-data-table__th-sort-button {
+    block-size: auto;
+    min-block-size: calc(var(--__axc-data-table-density) + 1.5rem);
+    padding-block: var(--ax-space-4);
+}
+
+.portefoljetabell .aksel-data-table__filler-cell {
+    display: none;
 }
 
 .portefoljetabell .aksel-data-table__tbody th {
