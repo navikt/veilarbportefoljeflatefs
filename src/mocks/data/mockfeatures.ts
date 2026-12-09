@@ -3,6 +3,6 @@ import {AKSEL_TABELL, DARKMODE} from '../../konstanter';
 /** Styrer kva som vert vist lokalt,
  * og på demo-versjonen på https://navikt.github.io/veilarbportefoljeflatefs (2025-10-16) */
 export const mockFeatureToggles = {
-    [DARKMODE]: true,
+    [DARKMODE]: false,
     [AKSEL_TABELL]: true
 };

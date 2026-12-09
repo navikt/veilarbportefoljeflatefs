@@ -3,27 +3,12 @@ import {oppdaterBrukerIKontekstOgNavigerTilLenke} from '../../../utils/utils';
 import {getVeilarbpersonflateUrl} from '../../../utils/url-utils';
 import {AksjonKnappMedPopoverFeilmelding} from '../../aksjon-knapp-med-popover-feilmelding/aksjon-knapp-med-popover-feilmelding';
 import {BodyShort} from '@navikt/ds-react';
+import {settSammenNavn} from '../../../portefoljetabell/celleverdier';
 
 interface Props {
     bruker: BrukerModell;
     enhetId: string;
 }
-
-const settSammenNavn = (bruker: BrukerModell) => {
-    if (bruker.fornavn === '' && bruker.etternavn === '') {
-        return null;
-    }
-
-    if (bruker.fornavn === '') {
-        return bruker.etternavn;
-    }
-
-    if (bruker.etternavn === '') {
-        return bruker.fornavn;
-    }
-
-    return `${bruker.etternavn}, ${bruker.fornavn}`;
-};
 
 export const NavnData = ({bruker, enhetId}: Props) => {
     const navn = settSammenNavn(bruker);

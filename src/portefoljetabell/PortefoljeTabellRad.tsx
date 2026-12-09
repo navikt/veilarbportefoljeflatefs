@@ -83,17 +83,19 @@ export function PortefoljeTabellRad({
                 </Table.DataCell>
             )}
             {kolonner.map(kolonne => (
-                <Table.DataCell key={kolonne.id} textSize="small">
+                <Table.DataCell key={kolonne.id} align={kolonne.justering} textSize="small">
                     {kolonne.celle(bruker, kontekst)}
                 </Table.DataCell>
             ))}
-            <Table.DataCell className="portefoljetabell__etiketter">
-                <Etiketter bruker={bruker} />
-                {erMinOversikt && bruker.etiketter.nyForVeileder && (
-                    <Tag data-color="info" className="tabell-etikett" variant="outline" size="small">
-                        Ny bruker
-                    </Tag>
-                )}
+            <Table.DataCell>
+                <div className="portefoljetabell__etiketter">
+                    <Etiketter bruker={bruker} />
+                    {erMinOversikt && bruker.etiketter.nyForVeileder && (
+                        <Tag data-color="info" className="tabell-etikett" variant="outline" size="small">
+                            Ny bruker
+                        </Tag>
+                    )}
+                </div>
             </Table.DataCell>
         </>
     );

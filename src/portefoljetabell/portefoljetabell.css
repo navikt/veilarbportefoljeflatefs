@@ -7,16 +7,14 @@
     vertical-align: middle;
 }
 
-.portefoljetabell .col {
-    float: none;
-    width: auto;
-    padding: 0;
-}
-
 .portefoljetabell__checkbokscelle,
 .portefoljetabell__ikoncelle {
     width: 1%;
     white-space: nowrap;
+}
+
+.portefoljetabell .portefoljetabell__checkbokscelle .velgalle-checkboks {
+    margin: 0;
 }
 
 .portefoljetabell__ikoncelle svg {
@@ -38,4 +36,26 @@
 .portefoljetabell.aksel-table--sticky-header .aksel-table__header {
     top: var(--portefoljetabell-sticky-top, 0);
     z-index: 2;
+}
+
+.portefoljetabell .aksel-table__sort-button {
+    text-align: left;
+}
+
+.portefoljetabell .aksel-table__header-cell--align-right .aksel-table__sort-button {
+    text-align: right;
+}
+
+.portefoljetabell .aksel-table__header-cell:not([aria-sort]),
+.portefoljetabell .aksel-table__data-cell {
+    padding-inline: var(--ax-space-12);
+}
+
+.portefoljetabell .portefoljetabell__fnr {
+    padding-inline-start: 0;
+    color: var(--ax-text-neutral);
+}
+
+.portefoljetabell .portefoljetabell__fnr .aksel-label {
+    font-weight: normal;
 }

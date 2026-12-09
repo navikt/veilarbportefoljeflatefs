@@ -13,6 +13,8 @@ import {usePortefoljeSelector} from '../hooks/redux/use-portefolje-selector';
 import {useSetPortefoljeSortering} from '../hooks/portefolje/use-sett-sortering';
 import {useBrukerIKontekstSelector} from '../hooks/redux/use-bruker-i-kontekst-selector';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
+import {useGeografiskbostedSelector} from '../hooks/redux/use-geografiskbosted-selector';
+import {useTolkbehovSelector} from '../hooks/redux/use-tolkbehovspraak-selector';
 import {useOnUnmount} from '../hooks/use-on-unmount';
 import {updateLastPath} from '../utils/url-utils';
 import {Innholdslaster} from '../innholdslaster/innholdslaster';
@@ -48,6 +50,8 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     const {brukere, enhetId, filtervalg, valgteKolonner, portefolje, sorteringsfelt, sorteringsrekkefolge} =
         usePortefoljeSelector(oversiktType);
     const veiledere = useSelector((state: AppState) => state.veiledere);
+    const geografiskBosted = useGeografiskbostedSelector();
+    const tolkbehovSpraak = useTolkbehovSelector();
     const settSortering = useSetPortefoljeSortering(oversiktType);
 
     const erMinOversikt = oversiktType === OversiktType.minOversikt;
@@ -59,8 +63,15 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     );
 
     const kontekst: KolonneKontekst = useMemo(
-        () => ({filtervalg, enhetId: enhetId ?? '', valgteKolonner: valgteKolonner.valgte}),
-        [filtervalg, enhetId, valgteKolonner.valgte]
+        () => ({
+            filtervalg,
+            enhetId: enhetId ?? '',
+            valgteKolonner: valgteKolonner.valgte,
+            geografiskBosted,
+            tolkbehovSpraak,
+            veiledere: veiledere.data.veilederListe
+        }),
+        [filtervalg, enhetId, valgteKolonner.valgte, geografiskBosted, tolkbehovSpraak, veiledere.data.veilederListe]
     );
 
     const tilordningerStatus = portefolje.tilordningerstatus !== STATUS.RELOADING ? STATUS.OK : STATUS.RELOADING;
@@ -118,6 +129,7 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
                         {synligeKolonner.map(kolonne => (
                             <Table.ColumnHeader
                                 key={kolonne.id}
+                                align={kolonne.justering}
                                 sortable={!!kolonne.sorteringsfelt}
                                 sortKey={kolonne.sorteringsfelt}
                                 title={kolonne.beskrivelse}

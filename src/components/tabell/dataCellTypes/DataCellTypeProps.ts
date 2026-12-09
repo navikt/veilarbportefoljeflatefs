@@ -1,4 +1,4 @@
 export interface DataCellTypeProps {
-    skalVises: boolean;
+    skalVises?: boolean;
     className?: string;
 }
