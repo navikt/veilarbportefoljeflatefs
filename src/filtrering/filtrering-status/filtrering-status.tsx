@@ -30,7 +30,7 @@ import {BarInputCheckbox} from '../../components/barinput/barinput-checkbox';
 import {BarInputRadio} from '../../components/barinput/barinput-radio';
 import {tekstAntallBrukere} from '../../utils/tekst-utils';
 import {useFeatureSelector} from '../../hooks/redux/use-feature-selector';
-import {VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING} from '../../konstanter';
+import {SISTE_OPPFOLGING, VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING} from '../../konstanter';
 import {FilterStatusMineFargekategorier} from './fargekategori';
 import {StatustallInnhold} from '../../ducks/statustall/statustall-typer';
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
@@ -53,6 +53,8 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
     const {utenBrukerinnsyn: statustallUtenBrukerinnsyn, medBrukerinnsyn: statustallMedBrukerinnsyn} = statustall;
     const ferdigfilterListe = filtervalg.ferdigfilterListe;
     const statustallTotalt = statustallMedBrukerinnsyn.totalt + (statustallUtenBrukerinnsyn?.totalt ?? 0);
+    const harFeature = useFeatureSelector();
+    const visSisteOppfolging = harFeature(SISTE_OPPFOLGING) && oversiktType === OversiktType.minOversikt;
     const visBrukereMedAdressebeskyttelseEllerSkjermingStatus =
         useFeatureSelector()(VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING) &&
         oversiktType === OversiktType.enhetensOversikt &&
@@ -222,7 +224,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         statustall={statustallMedBrukerinnsyn.kandidatForUtmelding}
                     />
                 </div>
-                {oversiktType === OversiktType.minOversikt && (
+                {oversiktType === OversiktType.minOversikt && visSisteOppfolging && (
                     <div className="forste-barlabel-i-gruppe">
                         <VStack gap="space-16">
                             <Label as="h3" size="small">
