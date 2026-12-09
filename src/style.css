@@ -513,6 +513,10 @@ GRID
     background-color: var(--ax-bg-neutral-moderate);
 }
 
+.toolbar-container.toolbar-container--aksel-tabell::before {
+    display: none;
+}
+
 .toolbar-container .tabellinfo {
     display: grid;
     grid-row: 1;

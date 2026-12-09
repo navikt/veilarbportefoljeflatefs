@@ -43,6 +43,10 @@ import './brukerliste.css';
 import {Filtervalg} from '../typer/filtervalg-modell';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
 import {InformationSquareIcon} from '@navikt/aksel-icons';
+import {useFeatureSelector} from '../hooks/redux/use-feature-selector';
+import {AKSEL_TABELL} from '../konstanter';
+import {useElementHoyde} from '../hooks/use-element-hoyde';
+import {PortefoljeTabell} from '../portefoljetabell/PortefoljeTabell';
 
 export function antallFilter(filtervalg) {
     function mapAktivitetFilter(value) {
@@ -78,6 +82,8 @@ export function EnhetSide() {
         usePortefoljeSelector(oversiktType);
     const statustallFetchStatus: StatustallEnhetState = useFetchStatustallForEnhet(enhetId);
     const statustall: StatustallEnhet = useStatustallEnhetSelector();
+    const brukAkselTabell = useFeatureSelector()(AKSEL_TABELL);
+    const [toolbarRef, toolbarHoyde] = useElementHoyde<HTMLDivElement>();
     const dispatch = useAppDispatch();
     const portefoljeData = portefolje.data;
     const antallBrukere =
@@ -178,7 +184,12 @@ export function EnhetSide() {
                     />
                     {harFilter ? (
                         <div className="oversikt__container">
-                            <div className={classNames('toolbar-container')}>
+                            <div
+                                ref={toolbarRef}
+                                className={classNames('toolbar-container', {
+                                    'toolbar-container--aksel-tabell': brukAkselTabell
+                                })}
+                            >
                                 <div
                                     className={classNames(
                                         'tabellinfo',
@@ -207,9 +218,13 @@ export function EnhetSide() {
                                     scrolling={scrolling}
                                     isSidebarHidden={isSidebarHidden}
                                 />
-                                <EnhetTableHeader />
+                                {!brukAkselTabell && <EnhetTableHeader />}
                             </div>
-                            <EnhetTableBody classNameWrapper={antallBrukere > 0 ? 'portefolje__container' : ''} />
+                            {brukAkselTabell ? (
+                                <PortefoljeTabell oversiktType={oversiktType} stickyTop={toolbarHoyde} />
+                            ) : (
+                                <EnhetTableBody classNameWrapper={antallBrukere > 0 ? 'portefolje__container' : ''} />
+                            )}
                         </div>
                     ) : (
                         <InfoCard

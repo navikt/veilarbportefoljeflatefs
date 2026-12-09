@@ -1,0 +1,41 @@
+.portefoljetabell {
+    background-color: var(--ax-bg-default);
+}
+
+.portefoljetabell td,
+.portefoljetabell th {
+    vertical-align: middle;
+}
+
+.portefoljetabell .col {
+    float: none;
+    width: auto;
+    padding: 0;
+}
+
+.portefoljetabell__checkbokscelle,
+.portefoljetabell__ikoncelle {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.portefoljetabell__ikoncelle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.portefoljetabell__etiketter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.portefoljetabell__rad--forrige-bruker {
+    outline: 2px solid var(--ax-border-focus);
+    outline-offset: -2px;
+}
+
+.portefoljetabell.aksel-table--sticky-header .aksel-table__header {
+    top: var(--portefoljetabell-sticky-top, 0);
+    z-index: 2;
+}
