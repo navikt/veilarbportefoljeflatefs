@@ -1,7 +1,7 @@
 import {Kolonne} from '../../../../ducks/ui/valgte-kolonner';
 import {TekstDataCellType} from '../../dataCellTypes/TekstDataCellType';
 import {DataCellProps} from '../DataCellProps';
-import {huskelappForhandsvisning} from '../../../../portefoljetabell/celleverdier';
+import {huskelappForhandsvisning} from '../../../../portefoljetabell/data-celler/dataCelleUtils';
 
 export const HuskelappKommentarData = ({bruker, valgteKolonner}: DataCellProps) => (
     <TekstDataCellType

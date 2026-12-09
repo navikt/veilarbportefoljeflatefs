@@ -1,20 +1,20 @@
 import {ReactNode, useLayoutEffect, useState} from 'react';
 import classNames from 'classnames';
-import {Checkbox, Table, Tag} from '@navikt/ds-react';
-import {BrukerModell} from '../typer/bruker-modell';
-import {Etiketter} from '../components/tabell/etiketter';
-import {FargekategoriTabellradKnapp} from '../components/fargekategori/fargekategori-tabellrad-knapp';
-import {HuskelappIkonInngang} from '../minoversikt/huskelapp/HuskelappIkonInngang';
-import {HuskelappPanelvisning} from '../minoversikt/huskelapp/panelvisning/HuskelappPanelvisning';
-import {hentHuskelappForBruker} from '../ducks/portefolje';
-import {nullstillBrukerfeil} from '../ducks/brukerfeilmelding';
-import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
-import {KolonneKontekst, SynligKolonne} from './kolonner';
+import {Checkbox, Table} from '@navikt/ds-react';
+import {BrukerModell} from '../../typer/bruker-modell';
+import {Etiketter} from '../../components/tabell/etiketter';
+import {FargekategoriTabellradKnapp} from '../../components/fargekategori/fargekategori-tabellrad-knapp';
+import {HuskelappIkonInngang} from '../../minoversikt/huskelapp/HuskelappIkonInngang';
+import {HuskelappPanelvisning} from '../../minoversikt/huskelapp/panelvisning/HuskelappPanelvisning';
+import {hentHuskelappForBruker} from '../../ducks/portefolje';
+import {nullstillBrukerfeil} from '../../ducks/brukerfeilmelding';
+import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
+import {KolonneKontekst, SynligKolonne} from '../kolonner';
 
 interface Props {
-    bruker: BrukerModell;
+    brukerModellFelt: BrukerModell;
     enhetId: string;
-    kolonner: SynligKolonne[];
+    synligeKolonner: SynligKolonne[];
     kontekst: KolonneKontekst;
     settMarkert: (fnr: string, markert: boolean) => void;
     varForrigeBruker: boolean;
@@ -29,9 +29,9 @@ const scrollTilForrigePosisjon = () => {
 };
 
 export function PortefoljeTabellRad({
-    bruker,
+    brukerModellFelt,
     enhetId,
-    kolonner,
+    synligeKolonner,
     kontekst,
     settMarkert,
     varForrigeBruker,
@@ -40,7 +40,7 @@ export function PortefoljeTabellRad({
 }: Props) {
     const dispatch = useAppDispatch();
     const [huskelappApen, setHuskelappApen] = useState(false);
-    const visHuskelappPanel = huskelappApen && !!bruker.huskelapp;
+    const visHuskelappPanel = huskelappApen && !!brukerModellFelt.huskelapp;
 
     useLayoutEffect(() => {
         if (varForrigeBruker) {
@@ -51,7 +51,7 @@ export function PortefoljeTabellRad({
     const handterHuskelappApen = (apen: boolean) => {
         setHuskelappApen(apen);
         if (apen) {
-            dispatch(hentHuskelappForBruker(bruker.fnr, enhetId));
+            dispatch(hentHuskelappForBruker(brukerModellFelt.fnr, enhetId));
         }
     };
 
@@ -59,42 +59,39 @@ export function PortefoljeTabellRad({
         <>
             <Table.DataCell className="portefoljetabell__checkbokscelle">
                 <Checkbox
-                    checked={bruker.markert}
+                    checked={brukerModellFelt.markert}
                     data-testid="portefoljetabell_brukerliste-checkbox"
-                    disabled={bruker.fnr === ''}
+                    disabled={brukerModellFelt.fnr === ''}
                     hideLabel
                     onChange={() => {
-                        settMarkert(bruker.fnr, !bruker.markert);
+                        settMarkert(brukerModellFelt.fnr, !brukerModellFelt.markert);
                         dispatch(nullstillBrukerfeil());
                     }}
                     size="small"
                 >
-                    Velg bruker {bruker.etternavn}, {bruker.fornavn}
+                    Velg bruker {brukerModellFelt.etternavn}, {brukerModellFelt.fornavn}
                 </Checkbox>
             </Table.DataCell>
             {visFargekategori && (
                 <Table.DataCell className="portefoljetabell__ikoncelle">
-                    {bruker.fnr && <FargekategoriTabellradKnapp bruker={bruker} readOnly={!erMinOversikt} />}
+                    {brukerModellFelt.fnr && (
+                        <FargekategoriTabellradKnapp bruker={brukerModellFelt} readOnly={!erMinOversikt} />
+                    )}
                 </Table.DataCell>
             )}
             {erMinOversikt && (
                 <Table.DataCell className="portefoljetabell__ikoncelle">
-                    {bruker.fnr && <HuskelappIkonInngang bruker={bruker} />}
+                    {brukerModellFelt.fnr && <HuskelappIkonInngang bruker={brukerModellFelt} />}
                 </Table.DataCell>
             )}
-            {kolonner.map(kolonne => (
+            {synligeKolonner.map(kolonne => (
                 <Table.DataCell key={kolonne.id} align={kolonne.justering} textSize="small">
-                    {kolonne.celle(bruker, kontekst)}
+                    {kolonne.celle(brukerModellFelt, kontekst)}
                 </Table.DataCell>
             ))}
             <Table.DataCell>
                 <div className="portefoljetabell__etiketter">
-                    <Etiketter bruker={bruker} />
-                    {erMinOversikt && bruker.etiketter.nyForVeileder && (
-                        <Tag data-color="info" className="tabell-etikett" variant="outline" size="small">
-                            Ny bruker
-                        </Tag>
-                    )}
+                    <Etiketter bruker={brukerModellFelt} visNyBruker={erMinOversikt} />
                 </div>
             </Table.DataCell>
         </>
@@ -106,12 +103,16 @@ export function PortefoljeTabellRad({
         return (
             <Table.ExpandableRow
                 className={className}
-                selected={bruker.markert}
+                selected={brukerModellFelt.markert}
                 togglePlacement="right"
-                expansionDisabled={!bruker.huskelapp}
+                expansionDisabled={!brukerModellFelt.huskelapp}
                 open={visHuskelappPanel}
                 onOpenChange={handterHuskelappApen}
-                content={bruker.huskelapp && <HuskelappPanelvisning huskelapp={bruker.huskelapp} bruker={bruker} />}
+                content={
+                    brukerModellFelt.huskelapp && (
+                        <HuskelappPanelvisning huskelapp={brukerModellFelt.huskelapp} bruker={brukerModellFelt} />
+                    )
+                }
             >
                 {celler}
             </Table.ExpandableRow>
@@ -119,7 +120,7 @@ export function PortefoljeTabellRad({
     }
 
     return (
-        <Table.Row className={className} selected={bruker.markert}>
+        <Table.Row className={className} selected={brukerModellFelt.markert}>
             {celler}
         </Table.Row>
     );

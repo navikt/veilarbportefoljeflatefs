@@ -1,17 +1,17 @@
 import dayjs from 'dayjs';
-import {BarnUnder18AarModell, BrukerModell, Innsatsgruppe, Tolkebehov} from '../typer/bruker-modell';
-import {FiltervalgModell} from '../typer/filtervalg-modell';
-import {VeilederModell} from '../typer/enhet-og-veiledere-modeller';
-import {truncateTekst} from '../utils/tekst-utils';
+import {BarnUnder18AarModell, BrukerModell, Innsatsgruppe, Tolkebehov} from '../../typer/bruker-modell';
+import {FiltervalgModell} from '../../typer/filtervalg-modell';
+import {VeilederModell} from '../../typer/enhet-og-veiledere-modeller';
+import {truncateTekst} from '../../utils/tekst-utils';
 import {
     filtrertPaBeggeAapFilterArena,
     filtrertPaOrdinarAapFilterArena,
     filtrertPaUnntakAapFilterArena
-} from '../utils/AapFiltermigreringUtils';
+} from '../../utils/AapFiltermigreringUtils';
 import {
     filtrertPaDagpengerArenaFilterMedPermittering,
     filtrertPaDagpengerArenaFilterUtenPermittering
-} from '../utils/dagpengerArenaKolonneUtils';
+} from '../../utils/dagpengerArenaKolonneUtils';
 
 export const settSammenNavn = (bruker: BrukerModell) => {
     if (bruker.fornavn === '' && bruker.etternavn === '') {

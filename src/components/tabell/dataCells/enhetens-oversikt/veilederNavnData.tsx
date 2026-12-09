@@ -3,7 +3,7 @@ import {BodyShort, Tag} from '@navikt/ds-react';
 import {AppState} from '../../../../reducer';
 import {Kolonne} from '../../../../ducks/ui/valgte-kolonner';
 import {DataCellProps} from '../DataCellProps';
-import {veilederNavn} from '../../../../portefoljetabell/celleverdier';
+import {veilederNavn} from '../../../../portefoljetabell/data-celler/dataCelleUtils';
 
 export function VeilederNavnData({bruker, valgteKolonner}: DataCellProps) {
     const veiledere = useSelector((state: AppState) => state.veiledere);

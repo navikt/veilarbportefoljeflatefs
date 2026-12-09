@@ -1,7 +1,7 @@
 import {Kolonne} from '../../../ducks/ui/valgte-kolonner';
 import {DataCellMedInnholdBasertPaFiltervalgProps} from './DataCellProps';
 import {UkeDataCellType} from '../dataCellTypes/UkeDataCellType';
-import {dagpengerArenaUkerIgjen} from '../../../portefoljetabell/celleverdier';
+import {dagpengerArenaUkerIgjen} from '../../../portefoljetabell/data-celler/dataCelleUtils';
 
 export const DagpengerArenaGjenstaendeUkerRettighetData = ({
     bruker,

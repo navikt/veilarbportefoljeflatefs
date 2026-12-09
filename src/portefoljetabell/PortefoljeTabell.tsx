@@ -20,7 +20,7 @@ import {updateLastPath} from '../utils/url-utils';
 import {Innholdslaster} from '../innholdslaster/innholdslaster';
 import {Sorteringsfelt, Sorteringsrekkefolge} from '../typer/kolonnesortering';
 import {hentSynligeKolonner, KolonneKontekst} from './kolonner';
-import {PortefoljeTabellRad} from './PortefoljeTabellRad';
+import {PortefoljeTabellRad} from './data-celler/PortefoljeTabellRad';
 import './portefoljetabell.css';
 
 interface Props {
@@ -47,7 +47,7 @@ function tilAkselSortering(
 export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     const dispatch = useAppDispatch();
     const forrigeBruker = useBrukerIKontekstSelector();
-    const {brukere, enhetId, filtervalg, valgteKolonner, portefolje, sorteringsfelt, sorteringsrekkefolge} =
+    const {brukerModell, enhetId, filtervalg, valgteKolonner, portefolje, sorteringsfelt, sorteringsrekkefolge} =
         usePortefoljeSelector(oversiktType);
     const veiledere = useSelector((state: AppState) => state.veiledere);
     const geografiskBosted = useGeografiskbostedSelector();
@@ -145,15 +145,15 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
                 </Table.Header>
                 <Table.Body>
                     {enhetId &&
-                        brukere.map(bruker => (
+                        brukerModell.map(brukerModellFelt => (
                             <PortefoljeTabellRad
-                                key={bruker.fnr || bruker.guid}
-                                bruker={bruker}
+                                key={brukerModellFelt.fnr || brukerModellFelt.guid}
+                                brukerModellFelt={brukerModellFelt}
                                 enhetId={enhetId}
-                                kolonner={synligeKolonner}
+                                synligeKolonner={synligeKolonner}
                                 kontekst={kontekst}
                                 settMarkert={settMarkert}
-                                varForrigeBruker={forrigeBruker === bruker.fnr}
+                                varForrigeBruker={forrigeBruker === brukerModellFelt.fnr}
                                 visFargekategori={visFargekategori}
                                 erMinOversikt={erMinOversikt}
                             />

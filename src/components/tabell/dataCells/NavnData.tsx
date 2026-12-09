@@ -3,7 +3,7 @@ import {oppdaterBrukerIKontekstOgNavigerTilLenke} from '../../../utils/utils';
 import {getVeilarbpersonflateUrl} from '../../../utils/url-utils';
 import {AksjonKnappMedPopoverFeilmelding} from '../../aksjon-knapp-med-popover-feilmelding/aksjon-knapp-med-popover-feilmelding';
 import {BodyShort} from '@navikt/ds-react';
-import {settSammenNavn} from '../../../portefoljetabell/celleverdier';
+import {settSammenNavn} from '../../../portefoljetabell/data-celler/dataCelleUtils';
 
 interface Props {
     bruker: BrukerModell;

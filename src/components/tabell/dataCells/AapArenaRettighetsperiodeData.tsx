@@ -1,7 +1,7 @@
 import {Kolonne} from '../../../ducks/ui/valgte-kolonner';
 import {DataCellMedInnholdBasertPaFiltervalgProps} from './DataCellProps';
 import {UkeDataCellType} from '../dataCellTypes/UkeDataCellType';
-import {aapArenaRettighetsperiodeUker} from '../../../portefoljetabell/celleverdier';
+import {aapArenaRettighetsperiodeUker} from '../../../portefoljetabell/data-celler/dataCelleUtils';
 
 export const AapArenaRettighetsperiodeData = ({
     bruker,

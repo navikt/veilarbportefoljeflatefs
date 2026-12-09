@@ -14,9 +14,7 @@ import {
     filtrertPaUnntakAapFilterArena
 } from '../utils/AapFiltermigreringUtils';
 import {VeilederModell} from '../typer/enhet-og-veiledere-modeller';
-import {DatoDataCellType} from '../components/tabell/dataCellTypes/DatoDataCellType';
-import {TekstDataCellType} from '../components/tabell/dataCellTypes/TekstDataCellType';
-import {UkeDataCellType} from '../components/tabell/dataCellTypes/UkeDataCellType';
+import {DatoCelle, TekstCelle, UkeCelle} from './data-celler/generiskeCelletyper';
 import {
     bostedBydelEllerUkjent,
     bostedKommuneUtlandEllerUkjent,
@@ -24,12 +22,7 @@ import {
     tolkBehovSpraak,
     ytelsestypetekst
 } from '../utils/utils';
-import {
-    formaterTilNorskDateString,
-    formaterVarighetSomTimerOgMinutt,
-    oppfolgingStartetDato,
-    ukerIgjenTilUtlopsdato
-} from '../utils/dato-utils';
+import {formaterVarighetSomTimerOgMinutt, oppfolgingStartetDato, ukerIgjenTilUtlopsdato} from '../utils/dato-utils';
 import {mapOmAktivitetsPlikt, oppfolingsdatoEnsligeForsorgere} from '../utils/enslig-forsorger';
 import {HovedmalNavn, innsatsgruppeNavn} from '../model-interfaces';
 import {
@@ -39,8 +32,14 @@ import {
     dagpengerArenaUkerIgjen,
     huskelappForhandsvisning,
     tolkebehovTekst
-} from './celleverdier';
-import {FnrCelle, HendelseLenkeCelle, NavnCelle, SisteEndringCelle, VeilederNavnCelle} from './celler';
+} from './data-celler/dataCelleUtils';
+import {
+    FnrCelle,
+    HendelseLenkeCelle,
+    NavnCelle,
+    SisteEndringCelle,
+    VeilederNavnCelle
+} from './data-celler/spesifikkeCelletyper';
 
 export interface KolonneKontekst {
     filtervalg: FiltervalgModell;
@@ -57,7 +56,6 @@ export interface KolonneDefinisjon {
     id: string;
     /** Kolonna vises når denne er valgt. Utelates for kolonner som alltid vises. */
     kolonne?: Kolonne;
-    /** Returner null for å skjule kolonna. */
     tittel: VerdiEllerFunksjon<string | null>;
     beskrivelse?: VerdiEllerFunksjon<string | undefined>;
     sorteringsfelt?: VerdiEllerFunksjon<Sorteringsfelt | undefined>;
@@ -74,6 +72,36 @@ export interface SynligKolonne {
     beskrivelse?: string;
     sorteringsfelt?: Sorteringsfelt;
     celle: KolonneDefinisjon['celle'];
+}
+
+export function hentSynligeKolonner(
+    valgteKolonner: Kolonne[],
+    filtervalg: FiltervalgModell,
+    definisjoner: KolonneDefinisjon[] = kolonner
+): SynligKolonne[] {
+    return definisjoner.flatMap(definisjon => {
+        if (definisjon.kolonne && !valgteKolonner.includes(definisjon.kolonne)) {
+            return [];
+        }
+
+        const tittel = hentVerdi(definisjon.tittel, filtervalg);
+        if (tittel === null) {
+            return [];
+        }
+
+        return [
+            {
+                id: definisjon.id,
+                justering: definisjon.justering ?? 'left',
+                tittel,
+                beskrivelse: definisjon.beskrivelse ? hentVerdi(definisjon.beskrivelse, filtervalg) : undefined,
+                sorteringsfelt: definisjon.sorteringsfelt
+                    ? hentVerdi(definisjon.sorteringsfelt, filtervalg)
+                    : undefined,
+                celle: definisjon.celle
+            }
+        ];
+    });
 }
 
 function hentVerdi<T>(verdi: VerdiEllerFunksjon<T>, filtervalg: FiltervalgModell): T {
@@ -105,7 +133,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Fødeland',
         beskrivelse: 'Landet personen er født i',
         sorteringsfelt: Sorteringsfelt.FODELAND,
-        celle: bruker => <TekstDataCellType tekst={bruker.foedeland ? capitalize(bruker.foedeland) : '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.foedeland ? capitalize(bruker.foedeland) : '-'} />
     },
     {
         id: 'statsborgerskap',
@@ -114,7 +142,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Statsborgerskap personen har',
         sorteringsfelt: Sorteringsfelt.STATSBORGERSKAP,
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={
                     bruker.hovedStatsborgerskap?.statsborgerskap
                         ? capitalize(bruker.hovedStatsborgerskap.statsborgerskap)
@@ -129,16 +157,14 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Gyldig fra',
         beskrivelse: 'Dato statsborgerskapet er gyldig fra',
         sorteringsfelt: Sorteringsfelt.STATSBORGERSKAP_GYLDIG_FRA,
-        celle: bruker => (
-            <TekstDataCellType tekst={formaterTilNorskDateString(bruker.hovedStatsborgerskap?.gyldigFra) || '-'} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.hovedStatsborgerskap?.gyldigFra} tomTekst="-" />
     },
     {
         id: 'tolkebehov',
         kolonne: Kolonne.TOLKEBEHOV,
         tittel: 'Tolkebehov',
         beskrivelse: 'Hvilke tolkebehov personen har',
-        celle: (bruker, {filtervalg}) => <TekstDataCellType tekst={tolkebehovTekst(filtervalg, bruker)} />
+        celle: (bruker, {filtervalg}) => <TekstCelle tekst={tolkebehovTekst(filtervalg, bruker)} />
     },
     {
         id: 'tolkesprak',
@@ -147,7 +173,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Hvilket språk tolken må kunne',
         sorteringsfelt: Sorteringsfelt.TOLKESPRAK,
         celle: (bruker, {filtervalg, tolkbehovSpraak}) => (
-            <TekstDataCellType tekst={tolkBehovSpraak(filtervalg, bruker, tolkbehovSpraak)} />
+            <TekstCelle tekst={tolkBehovSpraak(filtervalg, bruker, tolkbehovSpraak)} />
         )
     },
     {
@@ -156,9 +182,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Tolkebehov oppdatert',
         beskrivelse: 'Dato for siste oppdatering av tolkebehov',
         sorteringsfelt: Sorteringsfelt.TOLKEBEHOV_SIST_OPPDATERT,
-        celle: bruker => (
-            <TekstDataCellType tekst={formaterTilNorskDateString(bruker.tolkebehov.sistOppdatert) || '-'} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.tolkebehov.sistOppdatert} tomTekst="-" />
     },
     {
         id: 'bosted-kommune',
@@ -167,7 +191,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Kommunen personen bor i',
         sorteringsfelt: Sorteringsfelt.BOSTED_KOMMUNE,
         celle: (bruker, {geografiskBosted}) => (
-            <TekstDataCellType tekst={bostedKommuneUtlandEllerUkjent(bruker, geografiskBosted)} />
+            <TekstCelle tekst={bostedKommuneUtlandEllerUkjent(bruker, geografiskBosted)} />
         )
     },
     {
@@ -177,7 +201,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Bydelen personen bor i (om det finnes en)',
         sorteringsfelt: Sorteringsfelt.BOSTED_BYDEL,
         celle: (bruker, {geografiskBosted}) => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={
                     bruker.geografiskBosted.bostedBydel
                         ? bostedBydelEllerUkjent(bruker.geografiskBosted.bostedBydel, geografiskBosted)
@@ -192,9 +216,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Bosted oppdatert',
         beskrivelse: 'Dato for siste oppdatering av bosted',
         sorteringsfelt: Sorteringsfelt.BOSTED_SIST_OPPDATERT,
-        celle: bruker => (
-            <TekstDataCellType tekst={formaterTilNorskDateString(bruker.geografiskBosted.bostedSistOppdatert) || '-'} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.geografiskBosted.bostedSistOppdatert} tomTekst="-" />
     },
     {
         id: 'oppfolging-startet',
@@ -202,15 +224,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Oppfølging startet',
         beskrivelse: 'Startdato for pågående oppfølgingsperiode',
         sorteringsfelt: Sorteringsfelt.OPPFOLGING_STARTET,
-        celle: bruker => <DatoDataCellType dato={oppfolgingStartetDato(bruker.oppfolgingStartdato)} />
-    },
-    {
-        id: 'tildelt-tidspunkt',
-        kolonne: Kolonne.TILDELT_TIDSPUNKT,
-        tittel: 'Tildelingsdato',
-        beskrivelse: 'Datoen da brukeren ble tildelt veileder',
-        sorteringsfelt: Sorteringsfelt.TILDELT_TIDSPUNKT,
-        celle: bruker => <DatoDataCellType dato={bruker.tildeltTidspunkt || null} />
+        celle: bruker => <DatoCelle dato={oppfolgingStartetDato(bruker.oppfolgingStartdato)} />
     },
     {
         id: 'veileder',
@@ -224,7 +238,15 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Nav-ident',
         beskrivelse: 'Nav-ident på tildelt veileder',
         sorteringsfelt: Sorteringsfelt.NAVIDENT,
-        celle: bruker => <TekstDataCellType tekst={bruker.veilederId ?? ''} />
+        celle: bruker => <TekstCelle tekst={bruker.veilederId} />
+    },
+    {
+        id: 'tildelt-tidspunkt',
+        kolonne: Kolonne.TILDELT_TIDSPUNKT,
+        tittel: 'Tildelingsdato',
+        beskrivelse: 'Datoen da brukeren ble tildelt veileder',
+        sorteringsfelt: Sorteringsfelt.TILDELT_TIDSPUNKT,
+        celle: bruker => <DatoCelle dato={bruker.tildeltTidspunkt} />
     },
     {
         id: 'dagpenger-arena-gjenstaende-uker-rettighet',
@@ -240,10 +262,7 @@ export const kolonner: KolonneDefinisjon[] = [
             }
             return undefined;
         },
-        justering: 'right',
-        celle: (bruker, {filtervalg}) => (
-            <UkeDataCellType ukerIgjen={dagpengerArenaUkerIgjen(bruker, filtervalg)} minVal={2} />
-        )
+        celle: (bruker, {filtervalg}) => <UkeCelle ukerIgjen={dagpengerArenaUkerIgjen(bruker, filtervalg)} minVal={2} />
     },
     {
         id: 'tiltakspenger-arena-gjenstaende-uker-vedtak',
@@ -251,9 +270,8 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Gjenstående uker vedtak tiltakspenger',
         beskrivelse: 'Gjenstående uker på gjeldende vedtak tiltakspenger (Arena)',
         sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_OG_TILTAKSPENGER_ARENA,
-        justering: 'right',
         celle: bruker => (
-            <UkeDataCellType ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
+            <UkeCelle ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
         )
     },
     {
@@ -263,7 +281,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Type AAP-periode (Arena)',
         sorteringsfelt: Sorteringsfelt.AAP_ARENA_TYPE,
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={bruker.ytelser.ytelserArena.ytelse ? ytelsestypetekst(bruker.ytelser.ytelserArena.ytelse) : '–'}
             />
         )
@@ -274,7 +292,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Frist vurdering rett AAP (Arena)',
         beskrivelse: 'Omtrentlig frist for ny vurdering av AAP (Arena)',
         sorteringsfelt: Sorteringsfelt.AAP_ARENA_VURDERINGSFRIST,
-        celle: bruker => <TekstDataCellType tekst={aapArenaVurderingsfrist(bruker) || '–'} />
+        celle: bruker => <TekstCelle tekst={aapArenaVurderingsfrist(bruker)} tomTekst="–" />
     },
     {
         id: 'aap-arena-vedtaksperiode',
@@ -282,9 +300,8 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Gjenstående uker vedtak AAP (Arena)',
         beskrivelse: 'Gjenstående uker på gjeldende vedtak AAP (Arena)',
         sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_OG_TILTAKSPENGER_ARENA,
-        justering: 'right',
         celle: bruker => (
-            <UkeDataCellType ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
+            <UkeCelle ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
         )
     },
     {
@@ -304,9 +321,8 @@ export const kolonner: KolonneDefinisjon[] = [
             }
             return undefined;
         },
-        justering: 'right',
         celle: (bruker, {filtervalg}) => (
-            <UkeDataCellType ukerIgjen={aapArenaRettighetsperiodeUker(bruker, filtervalg)} minVal={2} />
+            <UkeCelle ukerIgjen={aapArenaRettighetsperiodeUker(bruker, filtervalg)} minVal={2} />
         )
     },
     {
@@ -314,14 +330,14 @@ export const kolonner: KolonneDefinisjon[] = [
         kolonne: Kolonne.VENTER_SVAR_FRA_NAV_DATO,
         tittel: 'Dato på melding',
         sorteringsfelt: Sorteringsfelt.VENTER_PA_SVAR_FRA_NAV,
-        celle: bruker => <DatoDataCellType dato={bruker.meldingerVenterPaSvar.datoMeldingVenterPaNav || null} />
+        celle: bruker => <DatoCelle dato={bruker.meldingerVenterPaSvar.datoMeldingVenterPaNav} />
     },
     {
         id: 'venter-pa-svar-fra-bruker',
         kolonne: Kolonne.VENTER_SVAR_FRA_BRUKER_DATO,
         tittel: 'Dato på melding',
         sorteringsfelt: Sorteringsfelt.VENTER_PA_SVAR_FRA_BRUKER,
-        celle: bruker => <DatoDataCellType dato={bruker.meldingerVenterPaSvar.datoMeldingVenterPaBruker || null} />
+        celle: bruker => <DatoCelle dato={bruker.meldingerVenterPaSvar.datoMeldingVenterPaBruker} />
     },
     {
         id: 'filterhendelse-lenke',
@@ -362,7 +378,7 @@ export const kolonner: KolonneDefinisjon[] = [
             return 'Dato da hendelsen ble opprettet';
         },
         sorteringsfelt: Sorteringsfelt.FILTERHENDELSE_DATO_OPPRETTET,
-        celle: bruker => <DatoDataCellType dato={bruker.hendelse?.dato || null} />
+        celle: bruker => <DatoCelle dato={bruker.hendelse?.dato} />
     },
     {
         id: 'filterhendelse-dato-frist',
@@ -380,7 +396,7 @@ export const kolonner: KolonneDefinisjon[] = [
             return undefined;
         },
         sorteringsfelt: Sorteringsfelt.FILTERHENDELSE_DATO_FRIST,
-        celle: bruker => <DatoDataCellType dato={bruker.hendelse?.datoFrist || null} />
+        celle: bruker => <DatoCelle dato={bruker.hendelse?.datoFrist} />
     },
     {
         id: 'tiltakshendelse-lenke',
@@ -403,23 +419,21 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Dato for hendelse',
         beskrivelse: 'Dato da hendelsen ble opprettet',
         sorteringsfelt: Sorteringsfelt.TILTAKSHENDELSE_DATO_OPPRETTET,
-        celle: bruker => <DatoDataCellType dato={bruker.tiltakshendelse?.opprettet || null} />
+        celle: bruker => <DatoCelle dato={bruker.tiltakshendelse?.opprettet} />
     },
     {
         id: 'utlopte-aktiviteter',
         kolonne: Kolonne.UTLOPTE_AKTIVITETER,
         tittel: 'Utløpsdato aktivitet',
         sorteringsfelt: Sorteringsfelt.UTLOPTE_AKTIVITETER,
-        celle: bruker => <DatoDataCellType dato={bruker.aktiviteterAvtaltMedNav.nyesteUtlopteAktivitet || null} />
+        celle: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nyesteUtlopteAktivitet} />
     },
     {
         id: 'avtalt-aktivitet-neste-utlopsdato',
         kolonne: Kolonne.AVTALT_AKTIVITET,
         tittel: 'Neste utløpsdato aktivitet',
         sorteringsfelt: Sorteringsfelt.I_AVTALT_AKTIVITET,
-        celle: bruker => (
-            <DatoDataCellType dato={bruker.aktiviteterAvtaltMedNav.nesteUtlopsdatoForAlleAktiviteter || null} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nesteUtlopsdatoForAlleAktiviteter} />
     },
     {
         id: 'mote-i-dag-klokkeslett',
@@ -427,16 +441,15 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Klokkeslett møte',
         beskrivelse: 'Tidspunktet møtet starter',
         sorteringsfelt: Sorteringsfelt.MOTER_MED_NAV_IDAG,
-        celle: bruker => <TekstDataCellType tekst={bruker.moteMedNavIDag?.klokkeslett || '–'} />
+        celle: bruker => <TekstCelle tekst={bruker.moteMedNavIDag?.klokkeslett} tomTekst="–" />
     },
     {
         id: 'mote-i-dag-varighet',
         kolonne: Kolonne.MOTER_VARIGHET,
         tittel: 'Varighet møte',
         beskrivelse: 'Varighet på møtet',
-        justering: 'right',
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={
                     bruker.moteMedNavIDag?.varighetMinutter
                         ? formaterVarighetSomTimerOgMinutt(bruker.moteMedNavIDag.varighetMinutter)
@@ -451,7 +464,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Avtalt med Nav',
         beskrivelse: 'Møtestatus',
         sorteringsfelt: Sorteringsfelt.MOTESTATUS,
-        celle: bruker => <TekstDataCellType tekst={bruker.moteMedNavIDag?.avtaltMedNav ? 'Avtalt med Nav' : '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.moteMedNavIDag?.avtaltMedNav ? 'Avtalt med Nav' : '-'} />
     },
     {
         id: 'utkast-14a-vedtaksstatus',
@@ -459,7 +472,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Status oppfølgingsvedtak',
         beskrivelse: 'Status oppfølgingsvedtak § 14 a',
         sorteringsfelt: Sorteringsfelt.UTKAST_14A_STATUS,
-        celle: bruker => <TekstDataCellType tekst={bruker.vedtak14a.utkast14a?.status ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.status} tomTekst="-" />
     },
     {
         id: 'utkast-14a-vedtaksstatus-endret',
@@ -467,8 +480,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Dager siden statusendring',
         beskrivelse: 'Dager siden statusendring på utkast for oppfølgingsvedtak § 14 a',
         sorteringsfelt: Sorteringsfelt.UTKAST_14A_STATUS_ENDRET,
-        justering: 'right',
-        celle: bruker => <TekstDataCellType tekst={bruker.vedtak14a.utkast14a?.dagerSidenStatusEndretSeg ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.dagerSidenStatusEndretSeg} tomTekst="-" />
     },
     {
         id: 'utkast-14a-ansvarlig-veileder',
@@ -476,37 +488,35 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Ansvarlig for oppfølgingsvedtak',
         beskrivelse: 'Ansvarlig veileder for utkast til oppfølgingsvedtak § 14 a',
         sorteringsfelt: Sorteringsfelt.UTKAST_14A_ANSVARLIG_VEILEDER,
-        celle: bruker => <TekstDataCellType tekst={bruker.vedtak14a.utkast14a?.ansvarligVeileder ?? ' '} />
+        celle: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.ansvarligVeileder} />
     },
     {
         id: 'aktivitet-neste-utlopsdato-valgt-aktivitet',
         kolonne: Kolonne.UTLOP_AKTIVITET,
         tittel: 'Neste utløpsdato valgt aktivitet',
         sorteringsfelt: Sorteringsfelt.VALGTE_AKTIVITETER,
-        celle: bruker => (
-            <DatoDataCellType dato={bruker.aktiviteterAvtaltMedNav.nesteUtlopsdatoForFiltrerteAktiviteter || null} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nesteUtlopsdatoForFiltrerteAktiviteter} />
     },
     {
         id: 'avtalt-aktivitet-startdato',
         kolonne: Kolonne.START_DATO_AKTIVITET,
         tittel: 'Startdato aktivitet',
         sorteringsfelt: Sorteringsfelt.STARTDATO_FOR_AVTALT_AKTIVITET,
-        celle: bruker => <DatoDataCellType dato={bruker.aktiviteterAvtaltMedNav.aktivitetStart || null} />
+        celle: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.aktivitetStart} />
     },
     {
         id: 'avtalt-aktivitet-neste-startdato',
         kolonne: Kolonne.NESTE_START_DATO_AKTIVITET,
         tittel: 'Neste startdato aktivitet',
         sorteringsfelt: Sorteringsfelt.NESTE_STARTDATO_FOR_AVTALT_AKTIVITET,
-        celle: bruker => <DatoDataCellType dato={bruker.aktiviteterAvtaltMedNav.nesteAktivitetStart || null} />
+        celle: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nesteAktivitetStart} />
     },
     {
         id: 'avtalt-aktivitet-forrige-startdato',
         kolonne: Kolonne.FORRIGE_START_DATO_AKTIVITET,
         tittel: 'Passert startdato aktivitet',
         sorteringsfelt: Sorteringsfelt.FORRIGE_DATO_FOR_AVTALT_AKTIVITET,
-        celle: bruker => <DatoDataCellType dato={bruker.aktiviteterAvtaltMedNav.forrigeAktivitetStart || null} />
+        celle: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.forrigeAktivitetStart} />
     },
     {
         id: 'siste-endring',
@@ -521,7 +531,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Dato siste endring',
         beskrivelse: 'Dato personen sist gjorde endring i aktiviteter/mål',
         sorteringsfelt: Sorteringsfelt.SISTE_ENDRING_DATO,
-        celle: bruker => <DatoDataCellType dato={bruker.sisteEndringAvBruker?.tidspunkt || null} />
+        celle: bruker => <DatoCelle dato={bruker.sisteEndringAvBruker?.tidspunkt} />
     },
     {
         id: 'cv-svarfrist',
@@ -529,9 +539,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Frist deling av CV',
         beskrivelse: 'Frist for at personen skal svare ja til deling av CV med arbeidsgiver',
         sorteringsfelt: Sorteringsfelt.CV_SVARFRIST,
-        celle: bruker => (
-            <TekstDataCellType tekst={formaterTilNorskDateString(bruker.nesteSvarfristCvStillingFraNav) || '-'} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.nesteSvarfristCvStillingFraNav} tomTekst="-" />
     },
     {
         id: 'gjeldende-vedtak-14a-innsatsgruppe',
@@ -540,7 +548,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Innsatsgruppe for gjeldende vedtak § 14 a',
         sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_INNSATSGRUPPE,
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={
                     bruker.vedtak14a.gjeldendeVedtak14a?.innsatsgruppe
                         ? innsatsgruppeNavn[bruker.vedtak14a.gjeldendeVedtak14a.innsatsgruppe]
@@ -556,7 +564,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Hovedmål for gjeldende vedtak § 14 a',
         sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_HOVEDMAL,
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={
                     bruker.vedtak14a.gjeldendeVedtak14a?.hovedmal
                         ? HovedmalNavn[bruker.vedtak14a.gjeldendeVedtak14a.hovedmal]
@@ -571,11 +579,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Vedtaksdato',
         beskrivelse: 'Vedtaksdato for gjeldende vedtak § 14 a',
         sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_VEDTAKSDATO,
-        celle: bruker => (
-            <TekstDataCellType
-                tekst={formaterTilNorskDateString(bruker.vedtak14a.gjeldendeVedtak14a?.fattetDato) || '-'}
-            />
-        )
+        celle: bruker => <DatoCelle dato={bruker.vedtak14a.gjeldendeVedtak14a?.fattetDato} tomTekst="-" />
     },
     {
         id: 'enslige-forsorgere-utlop-overgangsstonad',
@@ -583,7 +587,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Utløp overgangsstønad',
         beskrivelse: 'Utløpsdato for overgangsstønad',
         sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_UTLOP_YTELSE,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.ensligeForsorgereOvergangsstonad?.utlopsDato || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.ensligeForsorgereOvergangsstonad?.utlopsDato} />
     },
     {
         id: 'enslige-forsorgere-vedtaksperiode',
@@ -592,7 +596,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Type vedtaksperiode for overgangsstønad',
         sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_VEDTAKSPERIODETYPE,
         celle: bruker => (
-            <TekstDataCellType tekst={bruker.ytelser.ensligeForsorgereOvergangsstonad?.vedtaksPeriodetype ?? '-'} />
+            <TekstCelle tekst={bruker.ytelser.ensligeForsorgereOvergangsstonad?.vedtaksPeriodetype} tomTekst="-" />
         )
     },
     {
@@ -602,7 +606,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Om bruker har aktivitetsplikt på overgangsstønad',
         sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_AKTIVITETSPLIKT,
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={mapOmAktivitetsPlikt(bruker.ytelser.ensligeForsorgereOvergangsstonad?.harAktivitetsplikt)}
             />
         )
@@ -614,7 +618,7 @@ export const kolonner: KolonneDefinisjon[] = [
         beskrivelse: 'Dato når barnet er hhv. 6 mnd/1 år gammelt',
         sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_OM_BARNET,
         celle: bruker => (
-            <TekstDataCellType
+            <TekstCelle
                 tekst={oppfolingsdatoEnsligeForsorgere(
                     bruker.ytelser.ensligeForsorgereOvergangsstonad?.yngsteBarnsFodselsdato
                 )}
@@ -627,8 +631,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Barn under 18 år',
         beskrivelse: 'Antall og alder på barn under 18 år',
         sorteringsfelt: Sorteringsfelt.BARN_UNDER_18_AR,
-        justering: 'right',
-        celle: bruker => <TekstDataCellType tekst={barnUnder18AarTekst(bruker.barnUnder18AarData)} />
+        celle: bruker => <TekstCelle tekst={barnUnder18AarTekst(bruker.barnUnder18AarData)} />
     },
     {
         id: 'utdanning-og-situasjon-sist-endret',
@@ -636,9 +639,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Dato sist endret',
         beskrivelse: 'Dato personen sist ga informasjon om situasjon eller utdanning',
         sorteringsfelt: Sorteringsfelt.UTDANNING_OG_SITUASJON_SIST_ENDRET,
-        celle: bruker => (
-            <DatoDataCellType dato={bruker.arbeidssoekerregisteret?.utdanningOgSituasjonSistEndret || null} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.arbeidssoekerregisteret?.utdanningOgSituasjonSistEndret} />
     },
     {
         id: 'huskelapp-kommentar',
@@ -646,7 +647,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Huskelapp',
         beskrivelse: 'Huskelapp',
         sorteringsfelt: Sorteringsfelt.HUSKELAPP_KOMMENTAR,
-        celle: bruker => <TekstDataCellType tekst={huskelappForhandsvisning(bruker.huskelapp?.kommentar)} />
+        celle: bruker => <TekstCelle tekst={huskelappForhandsvisning(bruker.huskelapp?.kommentar)} />
     },
     {
         id: 'huskelapp-frist',
@@ -654,7 +655,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Frist huskelapp',
         beskrivelse: 'Fristen som er satt på huskelappen',
         sorteringsfelt: Sorteringsfelt.HUSKELAPP_FRIST,
-        celle: bruker => <DatoDataCellType dato={bruker.huskelapp?.frist || null} />
+        celle: bruker => <DatoCelle dato={bruker.huskelapp?.frist} />
     },
     {
         id: 'huskelapp-sist-endret',
@@ -662,7 +663,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Huskelapp sist endret',
         beskrivelse: 'Datoen huskelappen er opprettet eller sist endret',
         sorteringsfelt: Sorteringsfelt.HUSKELAPP_SIST_ENDRET,
-        celle: bruker => <DatoDataCellType dato={bruker.huskelapp?.endretDato || null} />
+        celle: bruker => <DatoCelle dato={bruker.huskelapp?.endretDato} />
     },
     {
         id: 'aap-kelvin-vedtak-tom',
@@ -670,7 +671,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'AAP-vedtak t.o.m. (Kelvin)',
         beskrivelse: 'AAP-vedtak til og med (Kelvin)',
         sorteringsfelt: Sorteringsfelt.AAP_KEVLIN_VEDTAK_TOM_DATO,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.aap?.vedtaksdatoTilOgMed || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.aap?.vedtaksdatoTilOgMed} />
     },
     {
         id: 'aap-kelvin-maksdato',
@@ -678,7 +679,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Maksdato AAP (Kelvin)',
         beskrivelse: 'Maksdato er siste dag med mulig rett til AAP',
         sorteringsfelt: Sorteringsfelt.AAP_KELVIN_MAKSDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.aap?.maksdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.aap?.maksdato} />
     },
     {
         id: 'aap-kelvin-rettighet',
@@ -686,7 +687,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Rettighet AAP (Kelvin)',
         beskrivelse: 'Rettighet AAP (Kelvin)',
         sorteringsfelt: Sorteringsfelt.AAP_KELVIN_RETTIGHET,
-        celle: bruker => <TekstDataCellType tekst={bruker.ytelser.aap?.rettighetstype ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.ytelser.aap?.rettighetstype} tomTekst="-" />
     },
     {
         id: 'tiltakspenger-vedtak-tom',
@@ -694,7 +695,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Vedtak t.o.m. (tiltakspenger)',
         beskrivelse: 'Tiltakspenger vedtak til og med (TPSAK)',
         sorteringsfelt: Sorteringsfelt.TILTAKSPENGER_VEDTAKSDATO_TOM,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.tiltakspenger?.vedtaksdatoTilOgMed || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.tiltakspenger?.vedtaksdatoTilOgMed} />
     },
     {
         id: 'tiltakspenger-rettighet',
@@ -702,7 +703,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Rettighet (tiltakspenger)',
         beskrivelse: 'Rettighet tiltakspenger (TPSAK)',
         sorteringsfelt: Sorteringsfelt.TILTAKSPENGER_RETTIGHET,
-        celle: bruker => <TekstDataCellType tekst={bruker.ytelser.tiltakspenger?.rettighet ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.ytelser.tiltakspenger?.rettighet} tomTekst="-" />
     },
     {
         id: 'dagpenger-resterende-dager',
@@ -710,8 +711,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Gjenstående dager dagpenger siste beregning (DPSAK)',
         beskrivelse: 'Gjenstående dager rettighet dagpenger v/siste beregning (DPSAK)',
         sorteringsfelt: Sorteringsfelt.DAGPENGER_ANTALL_RESTERENDE_DAGER,
-        justering: 'right',
-        celle: bruker => <TekstDataCellType tekst={bruker.ytelser.dagpenger?.resterendeDager ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.ytelser.dagpenger?.resterendeDager} tomTekst="-" />
     },
     {
         id: 'dagpenger-rettighet',
@@ -719,7 +719,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Rettighet dagpenger (DPSAK)',
         beskrivelse: 'Rettighet dagpenger (DPSAK)',
         sorteringsfelt: Sorteringsfelt.DAGPENGER_RETTIGHETSTYPE,
-        celle: bruker => <TekstDataCellType tekst={bruker.ytelser.dagpenger?.rettighetstype ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.ytelser.dagpenger?.rettighetstype} tomTekst="-" />
     },
     {
         id: 'dagpenger-stans',
@@ -729,9 +729,9 @@ export const kolonner: KolonneDefinisjon[] = [
         sorteringsfelt: Sorteringsfelt.DAGPENGER_STANS,
         celle: bruker =>
             bruker.ytelser.dagpenger !== null && !bruker.ytelser.dagpenger?.datoStans ? (
-                <TekstDataCellType tekst="Løpende" />
+                <TekstCelle tekst="Løpende" />
             ) : (
-                <DatoDataCellType dato={bruker.ytelser.dagpenger?.datoStans || null} />
+                <DatoCelle dato={bruker.ytelser.dagpenger?.datoStans} />
             )
     },
     {
@@ -740,7 +740,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Ungdomsprog.-ytelse start',
         beskrivelse: 'Startdato ungdomsprogram-ytelse',
         sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_STARTDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.ungdomsprogram?.startdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.ungdomsprogram?.startdato} />
     },
     {
         id: 'ungdomsprogram-maksdato',
@@ -748,7 +748,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Ungdomsprog.-ytelse maksdato',
         beskrivelse: 'Maksdato ungdomsprogram-ytelse',
         sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_MAKSDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.ungdomsprogram?.maksdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.ungdomsprogram?.maksdato} />
     },
     {
         id: 'ungdomsprogram-sluttdato',
@@ -756,7 +756,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Ungdomsprog.-ytelse sluttdato',
         beskrivelse: 'Sluttdato ungdomsprogram-ytelse',
         sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_SLUTTDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.ungdomsprogram?.sluttdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.ungdomsprogram?.sluttdato} />
     },
     {
         id: 'ungdomsprogram-rettighet',
@@ -764,7 +764,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Rettighet',
         beskrivelse: 'Rettighet kan være Ordinær eller Unntak.',
         sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_RETTIGHET,
-        celle: bruker => <TekstDataCellType tekst={bruker.ytelser.ungdomsprogram?.rettighet ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.ytelser.ungdomsprogram?.rettighet} tomTekst="-" />
     },
     {
         id: 'uforetrygd-virkningsdato',
@@ -772,7 +772,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Første virkningsdato uføretrygd',
         beskrivelse: 'Første virkningsdato uføretrygd',
         sorteringsfelt: Sorteringsfelt.UFORETRYGD_VIRKNINGSDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.ytelser.uforetrygd?.virkningsdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.ytelser.uforetrygd?.virkningsdato} />
     },
     {
         id: 'uforetrygd-uforegrad',
@@ -780,8 +780,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Uføregrad',
         beskrivelse: 'Uføregrad',
         sorteringsfelt: Sorteringsfelt.UFORETRYGD_UFOREGRAD,
-        justering: 'right',
-        celle: bruker => <TekstDataCellType tekst={bruker.ytelser.uforetrygd?.uforegrad ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.ytelser.uforetrygd?.uforegrad} tomTekst="-" />
     },
     {
         id: 'sykmeldt-startdato',
@@ -789,7 +788,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Første sykefraværsdato',
         beskrivelse: 'Første sykefraværsdato',
         sorteringsfelt: Sorteringsfelt.SYKMELDT_STARTDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.sykmeldt?.startdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.sykmeldt?.startdato} />
     },
     {
         id: 'sykmeldt-sluttdato',
@@ -797,7 +796,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Sluttdato sykmelding',
         beskrivelse: 'Sluttdato sykmelding',
         sorteringsfelt: Sorteringsfelt.SYKMELDT_SLUTTDATO,
-        celle: bruker => <DatoDataCellType dato={bruker.sykmeldt?.sluttdato || null} />
+        celle: bruker => <DatoCelle dato={bruker.sykmeldt?.sluttdato} />
     },
     {
         id: 'sykmeldt-har-arbeidsgiver',
@@ -805,7 +804,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Sykmeldt har arbeidsgiver',
         beskrivelse: 'Sykmeldt har arbeidsgiver',
         sorteringsfelt: Sorteringsfelt.SYKMELDT_HAR_ARBEIDSGIVER,
-        celle: bruker => <TekstDataCellType tekst={bruker.sykmeldt?.harArbeidsgiver ?? '-'} />
+        celle: bruker => <TekstCelle tekst={bruker.sykmeldt?.harArbeidsgiver} tomTekst="-" />
     },
     {
         id: 'arbeidssoekerperiode-startdato',
@@ -813,9 +812,7 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Startdato for arbeidssøkerperiode',
         beskrivelse: 'Startdato for arbeidssøkerperiode',
         sorteringsfelt: Sorteringsfelt.ARBEIDSSOEKERREGISTERET_PERIODE_STARTDATO,
-        celle: bruker => (
-            <DatoDataCellType dato={bruker.arbeidssoekerregisteret?.arbeidssoekerPeriodeStartdato || null} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.arbeidssoekerregisteret?.arbeidssoekerPeriodeStartdato} />
     },
     {
         id: 'arbeidssoekerperiode-avsluttetdato',
@@ -823,38 +820,6 @@ export const kolonner: KolonneDefinisjon[] = [
         tittel: 'Sist avsluttet arbeidssøkerperiode',
         beskrivelse: 'Sist avsluttet arbeidssøkerperiode i oppfølgingsperioden',
         sorteringsfelt: Sorteringsfelt.ARBEIDSSOEKERREGISTERET_PERIODE_AVSLUTTETDATO,
-        celle: bruker => (
-            <DatoDataCellType dato={bruker.arbeidssoekerregisteret?.arbeidssoekerPeriodeAvsluttetdato || null} />
-        )
+        celle: bruker => <DatoCelle dato={bruker.arbeidssoekerregisteret?.arbeidssoekerPeriodeAvsluttetdato} />
     }
 ];
-
-export function hentSynligeKolonner(
-    valgteKolonner: Kolonne[],
-    filtervalg: FiltervalgModell,
-    definisjoner: KolonneDefinisjon[] = kolonner
-): SynligKolonne[] {
-    return definisjoner.flatMap(definisjon => {
-        if (definisjon.kolonne && !valgteKolonner.includes(definisjon.kolonne)) {
-            return [];
-        }
-
-        const tittel = hentVerdi(definisjon.tittel, filtervalg);
-        if (tittel === null) {
-            return [];
-        }
-
-        return [
-            {
-                id: definisjon.id,
-                justering: definisjon.justering ?? 'left',
-                tittel,
-                beskrivelse: definisjon.beskrivelse ? hentVerdi(definisjon.beskrivelse, filtervalg) : undefined,
-                sorteringsfelt: definisjon.sorteringsfelt
-                    ? hentVerdi(definisjon.sorteringsfelt, filtervalg)
-                    : undefined,
-                celle: definisjon.celle
-            }
-        ];
-    });
-}

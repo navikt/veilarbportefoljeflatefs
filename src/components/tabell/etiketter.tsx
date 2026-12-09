@@ -4,9 +4,10 @@ import {hentSkjermetInfo} from '../../utils/dato-utils';
 
 interface EtiketterProps {
     bruker: BrukerModell;
+    visNyBruker?: boolean;
 }
 
-export const Etiketter = ({bruker}: EtiketterProps) => {
+export const Etiketter = ({bruker, visNyBruker = false}: EtiketterProps) => {
     const skjermetInfo = hentSkjermetInfo(bruker.etiketter.skjermet, bruker.etiketter.skjermetTil);
 
     return (
@@ -67,6 +68,11 @@ export const Etiketter = ({bruker}: EtiketterProps) => {
             {bruker.etiketter.kandidatForAvslutning && (
                 <Tag data-color="warning" variant="outline" size="small" className="tabell-etikett">
                     Kandidat for avslutning
+                </Tag>
+            )}
+            {visNyBruker && bruker.etiketter.nyForVeileder && (
+                <Tag data-color="info" variant="outline" size="small" className="tabell-etikett">
+                    Ny bruker
                 </Tag>
             )}
         </>
