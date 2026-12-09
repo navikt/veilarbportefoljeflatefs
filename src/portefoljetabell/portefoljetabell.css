@@ -50,6 +50,10 @@
     display: none;
 }
 
+.portefoljetabell--huskelapp .aksel-data-table__tr > .aksel-data-table__cell:first-child {
+    display: none;
+}
+
 .portefoljetabell .aksel-data-table__tbody th {
     font-weight: normal;
 }

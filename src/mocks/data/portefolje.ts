@@ -672,7 +672,7 @@ export function hentHuskelappForBruker(fnr: string) {
         return huskelapp;
     }
     return {
-        huskelappId: lagOverskrift(),
+        huskelappId: rnd(1, 1000).toString(),
         brukerFnr: fnr,
         kommentar:
             '\n\n\n\n   HEIII   \nasdfølkjasdølfkajsdøflkajsdølfjaksdfølajskdøflajsdølfkjasødlfjaøsldjfølasjdølfjasøjldfjaøldf',

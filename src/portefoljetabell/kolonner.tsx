@@ -1,3 +1,5 @@
+import {Button} from '@navikt/ds-react';
+import {ChevronDownIcon, ChevronUpIcon} from '@navikt/aksel-icons';
 import {DataGrid} from '@navikt/ds-react/PREVIEW/DataGrid';
 import FargekategoriIkonTomtBokmerke from '../components/ikoner/fargekategorier/Fargekategoriikon_bokmerke.svg?react';
 import HuskelappIkon from '../components/ikoner/huskelapp/Huskelappikon.svg?react';
@@ -99,6 +101,37 @@ const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
 const IKONKOLONNE_BREDDE = {defaultValue: 48};
+
+export const huskelappPanelKolonne = (
+    apneHuskelapper: string[],
+    settApneHuskelapper: (ider: string[]) => void
+): PortefoljeKolonne => ({
+    id: 'huskelapp-panel',
+    header: 'Vis huskelapp',
+    headerCell: <span className="aksel-sr-only">Vis huskelapp</span>,
+    width: IKONKOLONNE_BREDDE,
+    bodyCell: bruker => {
+        if (!bruker.huskelapp) {
+            return null;
+        }
+        const apen = apneHuskelapper.includes(bruker.guid);
+        return (
+            <Button
+                variant="tertiary"
+                data-color="neutral"
+                size="xsmall"
+                aria-expanded={apen}
+                aria-label={apen ? 'Skjul huskelapp' : 'Vis huskelapp'}
+                icon={apen ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+                onClick={() =>
+                    settApneHuskelapper(
+                        apen ? apneHuskelapper.filter(id => id !== bruker.guid) : [...apneHuskelapper, bruker.guid]
+                    )
+                }
+            />
+        );
+    }
+});
 
 /** Rekkefølgen her er rekkefølgen kolonnene vises i tabellen. */
 function lagKolonner({

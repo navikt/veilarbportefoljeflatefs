@@ -17,7 +17,7 @@ import {updateLastPath} from '../utils/url-utils';
 import {getFeilmeldingForReducer} from '../innholdslaster/get-feilmelding-for-reducer';
 import {loggVisningAvAlert} from '../umami/logg-visning-av-alert';
 import {BrukerModell} from '../typer/bruker-modell';
-import {tilDataGridSortering} from './kolonner';
+import {huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
 import {useKolonner} from './use-kolonner';
 import './portefoljetabell.css';
 
@@ -91,14 +91,19 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
         setApneHuskelapper(fnrListe);
     };
 
+    const tabellKolonner = useMemo(
+        () => (erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner),
+        [kolonner, erMinOversikt, apneHuskelapper, enhetId]
+    );
+
     return (
         <div
-            className="portefoljetabell"
+            className={erMinOversikt ? 'portefoljetabell portefoljetabell--huskelapp' : 'portefoljetabell'}
             style={{'--portefoljetabell-sticky-top': `${stickyTop}px`} as CSSProperties}
             data-testid="portefoljetabell"
         >
             <DataGrid
-                columns={kolonner}
+                columns={tabellKolonner}
                 data={brukere}
                 getRowId={bruker => bruker.guid}
                 isLoading={!feilmelding && avhengigheter.some(avhengighet => avhengighet.status !== STATUS.OK)}
