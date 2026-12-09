@@ -1,4 +1,5 @@
 .portefoljetabell {
+    --portefoljetabell-sticky-top: 0;
     background-color: var(--ax-bg-default);
 }
 
@@ -34,7 +35,7 @@
 }
 
 .portefoljetabell.aksel-table--sticky-header .aksel-table__header {
-    top: var(--portefoljetabell-sticky-top, 0);
+    top: var(--portefoljetabell-sticky-top);
     z-index: 2;
 }
 

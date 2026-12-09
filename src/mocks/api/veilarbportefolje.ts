@@ -208,7 +208,7 @@ export const veilarbportefoljeHandlers: RequestHandler[] = [
             const randomize = rnd(0, 1);
 
             return randomize > 0.5
-                ? HttpResponse.json(hentHuskelappForBruker(hentHuskelappRequest.fnr, hentHuskelappRequest.enhetId))
+                ? HttpResponse.json(hentHuskelappForBruker(hentHuskelappRequest.fnr))
                 : new HttpResponse(null, {status: 200});
         })
     ),
