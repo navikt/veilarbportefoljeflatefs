@@ -14,6 +14,8 @@ import {TolkebehovData} from '../components/tabell/dataCells/TolkebehovData';
 import {TolkesprakData} from '../components/tabell/dataCells/TolkesprakData';
 import {TolkebehovSistOppdatertData} from '../components/tabell/dataCells/TolkebehovSistOppdatertData';
 import {OppfolgingStartetData} from '../components/tabell/dataCells/OppfolgingStartetData';
+import {SisteOppfolgingData} from '../components/tabell/dataCells/SisteOppfolgingData';
+import {TypeOppfolgingData} from '../components/tabell/dataCells/TypeOppfolgingData';
 import {VenterPaSvarFraNavData} from '../components/tabell/dataCells/VenterPaSvarFraNavData';
 import {VenterPaSvarFraBrukerData} from '../components/tabell/dataCells/VenterPaSvarFraBrukerData';
 import {FilterhendelseLenkeData} from '../components/tabell/dataCells/FilterhendelseLenkeData';
@@ -102,6 +104,8 @@ export function MinoversiktTableDataCells({bruker, enhetId, filtervalg, valgteKo
 
             <OppfolgingStartetData bruker={bruker} valgteKolonner={valgteKolonner} />
             <TildeltTidspunktData bruker={bruker} valgteKolonner={valgteKolonner} />
+            <SisteOppfolgingData bruker={bruker} valgteKolonner={valgteKolonner} />
+            <TypeOppfolgingData bruker={bruker} valgteKolonner={valgteKolonner} />
 
             <DagpengerArenaGjenstaendeUkerRettighetData
                 bruker={bruker}

@@ -2,10 +2,21 @@ import {
     ActionTypeKeys,
     initialStateMinOversikt,
     Kolonne,
+    OversiktType,
     STANDARD_ANTALL_KOLONNER,
     valgteKolonnerReducer,
     ValgteKolonnerState
 } from './valgte-kolonner';
+import {getMuligeKolonner} from './valgte-kolonner-selectors';
+import {initialState as filtervalg} from '../filtrering';
+
+describe('oppfølgingskolonner', () => {
+    it.each(Object.values(OversiktType))('er bare tilgjengelige i Min oversikt (%s)', oversikt => {
+        const kolonner = getMuligeKolonner(filtervalg, oversikt);
+        expect(kolonner.includes(Kolonne.SISTE_OPPFOLGING)).toBe(oversikt === OversiktType.minOversikt);
+        expect(kolonner.includes(Kolonne.TYPE_OPPFOLGING)).toBe(oversikt === OversiktType.minOversikt);
+    });
+});
 
 const mulige = [
     Kolonne.TILDELT_TIDSPUNKT,

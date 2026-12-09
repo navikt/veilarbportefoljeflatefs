@@ -283,6 +283,6 @@ export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: Ov
         .concat(addHvis(Kolonne.GJELDENDE_VEDTAK_14A_VEDTAKSDATO, filtrertPaEtGjeldendeVedtak14aFilter))
         .concat([Kolonne.OPPFOLGING_STARTET])
         .concat([Kolonne.TILDELT_TIDSPUNKT])
-        .concat([Kolonne.SISTE_OPPFOLGING])
-        .concat([Kolonne.TYPE_OPPFOLGING]);
+        .concat(addHvis(Kolonne.SISTE_OPPFOLGING, oversiktType === OversiktType.minOversikt))
+        .concat(addHvis(Kolonne.TYPE_OPPFOLGING, oversiktType === OversiktType.minOversikt));
 }
