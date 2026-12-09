@@ -77,6 +77,9 @@ import {SykmeldtSluttdatoHeader} from '../components/tabell/headerCells/Sykmeldt
 import {SykmeldtHarArbeidsgiverHeader} from '../components/tabell/headerCells/SykmeldtHarArbeidsgiverHeader';
 import {ArbeidssoekerPeriodeStartdatoHeader} from '../components/tabell/headerCells/ArbeidssoekerPeriodeStartdatoHeader';
 import {ArbeidssoekerPeriodeAvsluttetdatoHeader} from '../components/tabell/headerCells/ArbeidssoekerPeriodeAvsluttetdatoHeader';
+import {SisteOppfolgingHeader} from '../components/tabell/headerCells/SisteOppfolgingHeader';
+import {TypeOppfolgingHeader} from '../components/tabell/headerCells/TypeOppfolgingHeader';
+
 
 export function MinoversiktTableHeader() {
     const {
@@ -122,6 +125,8 @@ export function MinoversiktTableHeader() {
 
                 <OppfolgingStartetHeader {...sorteringTilHeaderCell} />
                 <TildeltTidspunktHeader {...sorteringTilHeaderCell} />
+                <SisteOppfolgingHeader {...sorteringTilHeaderCell} />
+                <TypeOppfolgingHeader {...sorteringTilHeaderCell} />
 
                 <DagpengerArenaGjenstaendeUkerRettighetHeader {...sorteringTilHeaderCell} filtervalg={filtervalg} />
 

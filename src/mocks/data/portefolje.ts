@@ -20,6 +20,7 @@ import {
     MeldingerVenterPaSvar,
     MoteMedNavIDag,
     SisteEndringAvBruker,
+    SisteOppfolgingData,
     Statsborgerskap,
     SykmeldtData,
     TiltakshendelseModell,
@@ -351,6 +352,17 @@ const lagSykmeldtData = (): SykmeldtData | null => {
     };
 };
 
+const lagSisteOppfolgingData: () => SisteOppfolgingData | null = () =>
+    Math.random() > 0.5
+        ? {
+              sisteMoteGjennomfort: Math.random() > 0.5 ? randomDate({past: true}) : '',
+              motereferat: Math.random() > 0.5 ? randomDate({past: true}) : '',
+              nesteMotePlanlagt: Math.random() > 0.5 ? randomDate({past: true}) : '',
+              sisteMeldingVeileder: Math.random() > 0.5 ? randomDate({past: true}) : '',
+              sisteMeldingBruker: Math.random() > 0.5 ? randomDate({past: true}) : ''
+          }
+        : null;
+
 const lagArbeidssoekerregisteretData = (): ArbeidssoekerregisteretData | null => {
     const harPeriode = Math.random() > 0.3;
 
@@ -494,6 +506,7 @@ function lagBruker(): BrukerModell {
         ytelser: lagYtelser(),
         vedtak14a: lagVedtak14a(),
         sykmeldt: lagSykmeldtData(),
+        sisteOppfolging: lagSisteOppfolgingData(),
         arbeidssoekerregisteret: lagArbeidssoekerregisteretData(),
         fargekategori: lagFargekategori(),
         fargekategoriEnhetId: '1234',

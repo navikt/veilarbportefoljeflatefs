@@ -29,6 +29,8 @@ export const I_AVTALT_AKTIVITET = 'I_AVTALT_AKTIVITET';
 export const UNDER_VURDERING = 'UNDER_VURDERING';
 export const HAR_14A_VEDTAK = 'HAR_14A_VEDTAK';
 export const HAR_IKKE_14A_VEDTAK = 'HAR_IKKE_14A_VEDTAK';
+export const HAR_HATT_OPPFOLGING = 'HAR_HATT_OPPFOLGING';
+export const HAR_IKKE_HATT_OPPFOLGING = 'HAR_IKKE_HATT_OPPFOLGING';
 export const MINE_HUSKELAPPER = 'MINE_HUSKELAPPER';
 export const MINE_FARGEKATEGORIER = 'MINE_FARGEKATEGORIER';
 export const FARGEKATEGORI_A = FargekategoriModell.FARGEKATEGORI_A;
@@ -83,6 +85,8 @@ export const ferdigfilterListeLabelTekst = {
     [UDELT_SAMTALEREFERAT]: 'Udelte samtalereferat',
     [CV_KAN_DELES_STILLING_FRA_NAV]: 'CV kan deles (stilling fra Nav)',
     [KANDIDAT_FOR_UTMELDING]: 'Kandidater for avslutning',
+    [HAR_HATT_OPPFOLGING]: 'Har hatt oppfølging',
+    [HAR_IKKE_HATT_OPPFOLGING]: 'Har ikke hatt oppfølging',
     [UTLOPTE_AKTIVITETER]: 'Utløpte aktiviteter',
     [IKKE_I_AVTALT_AKTIVITET]: 'Ikke i avtalt aktivitet',
     [I_AVTALT_AKTIVITET]: 'I avtalt aktivitet',

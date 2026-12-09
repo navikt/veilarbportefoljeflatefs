@@ -19,6 +19,8 @@ export function useAlternativerConfig(oversiktType: OversiktType) {
         const alternativerConfig = new Map<Kolonne, Alternativ>();
         alternativerConfig.set(Kolonne.TILDELT_TIDSPUNKT, {tekstlabel: 'Tildelingsdato'});
         alternativerConfig.set(Kolonne.OPPFOLGING_STARTET, {tekstlabel: 'Oppfølging startet'});
+        alternativerConfig.set(Kolonne.SISTE_OPPFOLGING, {tekstlabel: 'Siste oppfølging'});
+        alternativerConfig.set(Kolonne.TYPE_OPPFOLGING, {tekstlabel: 'Type oppfølging'});
         alternativerConfig.set(Kolonne.VEILEDER, {tekstlabel: 'Veileder'});
         alternativerConfig.set(Kolonne.NAVIDENT, {tekstlabel: 'Nav-ident'});
         alternativerConfig.set(Kolonne.VENTER_SVAR_FRA_NAV_DATO, {tekstlabel: 'Dato på melding'});
