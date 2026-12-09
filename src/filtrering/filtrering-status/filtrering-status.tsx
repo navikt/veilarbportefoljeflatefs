@@ -1,4 +1,4 @@
-import {ChangeEvent, useState} from 'react';
+import {ChangeEvent} from 'react';
 import {DatePicker, Detail, HGrid, Label, RadioGroup, ReadMore, useDatepicker, VStack} from '@navikt/ds-react';
 import {endreFiltervalg} from '../../ducks/filtrering';
 import {CHECKBOX_FILTER, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
@@ -62,7 +62,8 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
     const dispatch = useAppDispatch();
     const fraDato = useDatepicker();
     const tilDato = useDatepicker();
-    const [valgtOppfolging, settValgtOppfolging] = useState('');
+    const valgtOppfolging =
+        ferdigfilterListe.find(filter => filter === HAR_HATT_OPPFOLGING || filter === HAR_IKKE_HATT_OPPFOLGING) ?? '';
     function dispatchFiltreringStatusChanged(ferdigFilterListe) {
         dispatch(pagineringSetup({side: 1}));
         dispatch(endreFiltervalg(Filtervalg.ferdigfilterListe, ferdigFilterListe, oversiktType));
@@ -221,35 +222,37 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         statustall={statustallMedBrukerinnsyn.kandidatForUtmelding}
                     />
                 </div>
-                <div className="forste-barlabel-i-gruppe">
-                    <VStack gap="space-16">
-                        <Label as="h3" size="small">
-                            {'Siste oppfølging'}
-                        </Label>
-                        <HGrid columns={2} gap="space-8">
-                            <DatePicker {...fraDato.datepickerProps}>
-                                <DatePicker.Input {...fraDato.inputProps} label="Periode f.o.m" size="small" />
-                            </DatePicker>
-                            <DatePicker {...tilDato.datepickerProps}>
-                                <DatePicker.Input {...tilDato.inputProps} label="Periode t.o.m" size="small" />
-                            </DatePicker>
-                        </HGrid>
-                        <RadioGroup legend="Oppfølging i valgt periode" size="small" value={valgtOppfolging}>
-                            <BarInputRadio
-                                filterVerdi={HAR_HATT_OPPFOLGING}
-                                handleChange={handleRadioButtonChange}
-                                labelTekst={ferdigfilterListeLabelTekst[HAR_HATT_OPPFOLGING]}
-                                statustall={0}
-                            />
-                            <BarInputRadio
-                                filterVerdi={HAR_IKKE_HATT_OPPFOLGING}
-                                handleChange={handleRadioButtonChange}
-                                labelTekst={ferdigfilterListeLabelTekst[HAR_IKKE_HATT_OPPFOLGING]}
-                                statustall={0}
-                            />
-                        </RadioGroup>
-                    </VStack>
-                </div>
+                {oversiktType === OversiktType.minOversikt && (
+                    <div className="forste-barlabel-i-gruppe">
+                        <VStack gap="space-16">
+                            <Label as="h3" size="small">
+                                {'Siste oppfølging'}
+                            </Label>
+                            <HGrid columns={2} gap="space-8">
+                                <DatePicker {...fraDato.datepickerProps}>
+                                    <DatePicker.Input {...fraDato.inputProps} label="Periode f.o.m" size="small" />
+                                </DatePicker>
+                                <DatePicker {...tilDato.datepickerProps}>
+                                    <DatePicker.Input {...tilDato.inputProps} label="Periode t.o.m" size="small" />
+                                </DatePicker>
+                            </HGrid>
+                            <RadioGroup legend="Oppfølging i valgt periode" size="small" value={valgtOppfolging}>
+                                <BarInputRadio
+                                    filterVerdi={HAR_HATT_OPPFOLGING}
+                                    handleChange={handleRadioButtonChange}
+                                    labelTekst={ferdigfilterListeLabelTekst[HAR_HATT_OPPFOLGING]}
+                                    statustall={0}
+                                />
+                                <BarInputRadio
+                                    filterVerdi={HAR_IKKE_HATT_OPPFOLGING}
+                                    handleChange={handleRadioButtonChange}
+                                    labelTekst={ferdigfilterListeLabelTekst[HAR_IKKE_HATT_OPPFOLGING]}
+                                    statustall={0}
+                                />
+                            </RadioGroup>
+                        </VStack>
+                    </div>
+                )}
                 <div className="forste-barlabel-i-gruppe">
                     {oversiktType === OversiktType.minOversikt && (
                         <BarInputRadio
