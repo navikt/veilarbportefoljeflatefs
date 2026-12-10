@@ -7,6 +7,8 @@ import {
     ArbeidssokerregisteretFilter,
     CV_KAN_DELES_STILLING_FRA_NAV,
     HAR_14A_VEDTAK,
+    HAR_HATT_OPPFOLGING,
+    HAR_IKKE_HATT_OPPFOLGING,
     I_AVTALT_AKTIVITET,
     KANDIDAT_FOR_UTMELDING,
     MINE_FARGEKATEGORIER,
@@ -82,6 +84,10 @@ export function skalViseFargekategoriKolonne(filtervalg: FiltervalgModell, overs
 }
 
 export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: OversiktType): Kolonne[] {
+    const positivOppfolging =
+        oversiktType === OversiktType.minOversikt && filtervalg.ferdigfilterListe.includes(HAR_HATT_OPPFOLGING);
+    const negativOppfolging =
+        oversiktType === OversiktType.minOversikt && filtervalg.ferdigfilterListe.includes(HAR_IKKE_HATT_OPPFOLGING);
     const filtrertPaLandgruppeEllerFoedeland = filtervalg.landgruppe.length > 0 || filtervalg.foedeland.length > 0;
 
     const filtrertPaGeografiskBosted =
@@ -196,6 +202,9 @@ export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: Ov
      * Rekkefølga til kolonnene i tabellen er styrt av rekkefølgja på deira JSX-element i *-kolonner.tsx og *-listehode.tsx
      * 2024-11-22, Ingrid */
     return ([] as Kolonne[])
+        .concat(addHvis(Kolonne.SISTE_OPPFOLGING, positivOppfolging))
+        .concat(addHvis(Kolonne.TYPE_OPPFOLGING, positivOppfolging))
+        .concat(addHvis(Kolonne.NESTE_MOTE, positivOppfolging || negativOppfolging))
         .concat(addHvis(Kolonne.FODELAND, filtrertPaLandgruppeEllerFoedeland))
         .concat(addHvis(Kolonne.STATSBORGERSKAP, filtrertPaLandgruppeEllerFoedeland))
         .concat(addHvis(Kolonne.STATSBORGERSKAP_GYLDIG_FRA, filtrertPaLandgruppeEllerFoedeland))
@@ -282,7 +291,5 @@ export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: Ov
         .concat(addHvis(Kolonne.GJELDENDE_VEDTAK_14A_HOVEDMAL, filtrertPaEtGjeldendeVedtak14aFilter))
         .concat(addHvis(Kolonne.GJELDENDE_VEDTAK_14A_VEDTAKSDATO, filtrertPaEtGjeldendeVedtak14aFilter))
         .concat([Kolonne.OPPFOLGING_STARTET])
-        .concat([Kolonne.TILDELT_TIDSPUNKT])
-        .concat(addHvis(Kolonne.SISTE_OPPFOLGING, oversiktType === OversiktType.minOversikt))
-        .concat(addHvis(Kolonne.TYPE_OPPFOLGING, oversiktType === OversiktType.minOversikt));
+        .concat([Kolonne.TILDELT_TIDSPUNKT]);
 }

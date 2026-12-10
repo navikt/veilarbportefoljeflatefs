@@ -77,8 +77,6 @@ const ytelser = [
     TiltakspengerYtelseData.TILTAKSPENGER
 ];
 
-const huskelapp: any = {};
-
 let i = 123456;
 
 function lagGrunndata() {
@@ -355,31 +353,41 @@ const lagSykmeldtData = (): SykmeldtData | null => {
 const lagSisteOppfolgingData: () => SisteOppfolgingData | null = () =>
     Math.random() > 0.5
         ? {
-              sisteMoteGjennomfort: Math.random() > 0.5 ?
-                  {
-                      tidspunkt:    randomDate({past: true}),
-                      id: crypto.randomUUID()
-                  } : null,
-              motereferat: Math.random() > 0.5 ?
-                  {
-                      tidspunkt:    randomDate({past: true}),
-                      id: crypto.randomUUID()
-                  } : null,
-              nesteMotePlanlagt: Math.random() > 0.5 ?
-                  {
-                      tidspunkt:    randomDate({past: true}),
-                      id: crypto.randomUUID()
-                  } : null,
-              sisteMeldingVeileder: Math.random() > 0.5 ?
-                  {
-                      tidspunkt:    randomDate({past: true}),
-                      id: crypto.randomUUID()
-                  } : null,
-              sisteMeldingBruker: Math.random() > 0.5 ?
-                  {
-                      tidspunkt:    randomDate({past: true}),
-                      id: crypto.randomUUID()
-                  } : null
+              sisteMoteGjennomfort:
+                  Math.random() > 0.5
+                      ? {
+                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
+                            id: crypto.randomUUID()
+                        }
+                      : null,
+              motereferat:
+                  Math.random() > 0.5
+                      ? {
+                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
+                            id: crypto.randomUUID()
+                        }
+                      : null,
+              nesteMotePlanlagt:
+                  Math.random() > 0.5
+                      ? {
+                            tidspunkt: randomDateInNearFuture(),
+                            id: crypto.randomUUID()
+                        }
+                      : null,
+              sisteMeldingVeileder:
+                  Math.random() > 0.5
+                      ? {
+                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
+                            id: crypto.randomUUID()
+                        }
+                      : null,
+              sisteMeldingBruker:
+                  Math.random() > 0.5
+                      ? {
+                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
+                            id: crypto.randomUUID()
+                        }
+                      : null
           }
         : null;
 
@@ -557,7 +565,7 @@ function lagBrukerMedUngdomsprogramytelse(
 }
 
 const erSkjermet = () => {
-    let randomArray = new Int8Array(1);
+    const randomArray = new Int8Array(1);
     window.crypto.getRandomValues(randomArray);
 
     return randomArray[0] % 5 === 0;
@@ -587,7 +595,7 @@ const hentLand = () => {
 const hentBostedKommune = () => {
     const spraakListe = ['0301', '1103'];
 
-    let x = Math.floor(Math.random() * 100);
+    const x = Math.floor(Math.random() * 100);
 
     if (x % 3 === 0) {
         return spraakListe[Math.floor(Math.random() * spraakListe.length)];
@@ -598,7 +606,7 @@ const hentBostedKommune = () => {
 const hentBostedBydel = () => {
     const bostedListe = ['030103', '110307'];
 
-    let randomArray = new Int8Array(2);
+    const randomArray = new Int8Array(2);
     window.crypto.getRandomValues(randomArray);
 
     if (randomArray[0] % 3 === 0) {
@@ -652,7 +660,7 @@ const hentBarnUnder18Aar = (): BarnUnder18AarModell[] => {
     const randomArray = new Int8Array(10);
     window.crypto.getRandomValues(randomArray);
 
-    let barnAntall = randomArray[0] % 3;
+    const barnAntall = randomArray[0] % 3;
 
     for (let i = 0; i <= barnAntall; i++) {
         const singleObj: BarnUnder18AarModell = {
@@ -700,10 +708,7 @@ const randomMotevarighet = () => {
     return base * 15; // Møtevarighet i minutt
 };
 
-export function hentHuskelappForBruker(fnr: string, enhetId: string) {
-    if (huskelapp.fnr === fnr) {
-        return huskelapp;
-    }
+export function hentHuskelappForBruker(fnr: string, _enhetId: string) {
     return {
         huskelappId: lagOverskrift(),
         brukerFnr: fnr,

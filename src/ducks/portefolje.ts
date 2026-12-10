@@ -49,7 +49,7 @@ export interface PortefoljeState {
     data: PortefoljeData;
     sorteringsrekkefolge: OrNothing<Sorteringsrekkefolge>;
     sorteringsfelt: OrNothing<Sorteringsfelt>;
-    feilendeTilordninger?: any[];
+    feilendeTilordninger?: {brukerFnr: string}[];
     tilordningerstatus: string;
 }
 
@@ -239,19 +239,15 @@ export function portefoljeReducer(state = initialState, action): PortefoljeState
     }
 }
 
-function hentPortefolje(hentPortefoljeFn: (...args: any[]) => void, ...args: any[]) {
-    const fn = (dispatch, getState) => {
+function hentPortefolje<Args extends unknown[]>(
+    hentPortefoljeFn: (...args: [...Args, number, number]) => Promise<PortefoljeData>,
+    ...args: Args
+) {
+    const fn = (_dispatch, getState: () => AppState) => {
         const state = getState();
-        const fra = selectFraIndex(state);
-        const antall = selectSidestorrelse(state);
-
-        return hentPortefoljeFn(...args, fra, antall);
+        return hentPortefoljeFn(...args, selectFraIndex(state), selectSidestorrelse(state));
     };
-    return doThenDispatch(fn, {
-        OK,
-        FEILET,
-        PENDING
-    });
+    return doThenDispatch(fn, {OK, FEILET, PENDING});
 }
 
 // Action Creators

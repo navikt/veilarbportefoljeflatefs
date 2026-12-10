@@ -6,6 +6,7 @@ export const SETUP = 'veilarbportefoljeflatefs/paginering/SETUP';
 export interface PagineringState {
     side: number;
     sidestorrelse: number;
+    seFlere?: boolean;
 }
 
 const initialState: PagineringState = {

@@ -10,6 +10,7 @@ interface Props extends DataCellTypeProps {
     lenketekst: string;
     erAbsoluttLenke?: boolean;
     enhetId: string;
+    tooltip?: string;
 }
 
 export const LenkeDataCellType = ({
@@ -19,7 +20,8 @@ export const LenkeDataCellType = ({
     erAbsoluttLenke = false,
     enhetId,
     skalVises,
-    className
+    className,
+    tooltip
 }: Props) => {
     if (!skalVises) {
         return null;
@@ -39,6 +41,7 @@ export const LenkeDataCellType = ({
                 ctrlklikkAksjon={handterKlikkNyFane}
                 knappStil="juster-tekst-venstre knapp-uten-padding"
                 knappTekst={lenketekst || lenke.substring(0, 20) + '...'}
+                tooltip={tooltip}
             />
         </div>
     );

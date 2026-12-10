@@ -53,7 +53,7 @@ export const alleFargekategoriFilterAlternativer = [
 
 /** Dette er "kunstige" filter som ikkje backend skal bry seg om. Dei finst berre for å gjere det lettare i frontend.
  * Til dømes "samlefilter" som vel alle avhukingsboksar innanfor eit tema. */
-export const filterSomIkkeSkalSendesTilBackend = [MINE_FARGEKATEGORIER];
+export const filterSomIkkeSkalSendesTilBackend = [MINE_FARGEKATEGORIER, HAR_HATT_OPPFOLGING, HAR_IKKE_HATT_OPPFOLGING];
 
 export function lagConfig(data: string | CheckboxFilter): CheckboxFilter {
     if (typeof data === 'string') {
@@ -85,7 +85,7 @@ export const ferdigfilterListeLabelTekst = {
     [UDELT_SAMTALEREFERAT]: 'Udelte samtalereferat',
     [CV_KAN_DELES_STILLING_FRA_NAV]: 'CV kan deles (stilling fra Nav)',
     [KANDIDAT_FOR_UTMELDING]: 'Kandidater for avslutning',
-    [HAR_HATT_OPPFOLGING]: 'Har hatt oppfølging',
+    [HAR_HATT_OPPFOLGING]: 'Siste oppfølging',
     [HAR_IKKE_HATT_OPPFOLGING]: 'Har ikke hatt oppfølging',
     [UTLOPTE_AKTIVITETER]: 'Utløpte aktiviteter',
     [IKKE_I_AVTALT_AKTIVITET]: 'Ikke i avtalt aktivitet',

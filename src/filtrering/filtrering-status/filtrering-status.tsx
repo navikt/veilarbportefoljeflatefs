@@ -1,7 +1,7 @@
 import {ChangeEvent} from 'react';
-import {DatePicker, HGrid, Label, RadioGroup, useDatepicker, VStack} from '@navikt/ds-react';
+import {Label, RadioGroup} from '@navikt/ds-react';
 import {endreFiltervalg} from '../../ducks/filtrering';
-import {CHECKBOX_FILTER, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
+import {CHECKBOX_FILTER, erOppfolgingsvalg, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
 import {Filtervalg, FiltervalgModell} from '../../typer/filtervalg-modell';
 import {pagineringSetup} from '../../ducks/paginering';
 import {
@@ -13,8 +13,6 @@ import {
     MINE_HUSKELAPPER,
     MOTER_IDAG,
     NYE_BRUKERE_FOR_VEILEDER,
-    HAR_HATT_OPPFOLGING,
-    HAR_IKKE_HATT_OPPFOLGING,
     TILTAKSHENDELSER,
     TRENGER_OPPFOLGINGSVEDTAK,
     UDELT_SAMTALEREFERAT,
@@ -34,6 +32,7 @@ import {SISTE_OPPFOLGING} from '../../konstanter';
 import {FilterStatusMineFargekategorier} from './fargekategori';
 import {StatustallInnhold} from '../../ducks/statustall/statustall-typer';
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
+import {SisteOppfolgingFilter} from './siste-oppfolging-filter';
 
 interface FiltreringStatusProps {
     filtervalg: FiltervalgModell;
@@ -47,11 +46,8 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
     const visSisteOppfolging = harFeature(SISTE_OPPFOLGING) && oversiktType === OversiktType.minOversikt;
 
     const dispatch = useAppDispatch();
-    const fraDato = useDatepicker();
-    const tilDato = useDatepicker();
-    const valgtOppfolging =
-        ferdigfilterListe.find(filter => filter === HAR_HATT_OPPFOLGING || filter === HAR_IKKE_HATT_OPPFOLGING) ?? '';
-    function dispatchFiltreringStatusChanged(ferdigFilterListe) {
+    const valgtOppfolging = ferdigfilterListe.find(erOppfolgingsvalg) ?? '';
+    function dispatchFiltreringStatusChanged(ferdigFilterListe: string[]) {
         dispatch(pagineringSetup({side: 1}));
         dispatch(endreFiltervalg(Filtervalg.ferdigfilterListe, ferdigFilterListe, oversiktType));
         oppdaterKolonneAlternativer(dispatch, {...filtervalg, ferdigfilterListe: ferdigFilterListe}, oversiktType);
@@ -194,37 +190,27 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         statustall={statustall.kandidatForUtmelding}
                     />
                 </div>
-                {oversiktType === OversiktType.minOversikt && visSisteOppfolging && (
-                    <div className="forste-barlabel-i-gruppe">
-                        <VStack gap="space-16">
-                            <Label as="h3" size="small">
-                                {'Siste oppfølging'}
-                            </Label>
-                            <HGrid columns={2} gap="space-8">
-                                <DatePicker {...fraDato.datepickerProps}>
-                                    <DatePicker.Input {...fraDato.inputProps} label="Periode f.o.m" size="small" />
-                                </DatePicker>
-                                <DatePicker {...tilDato.datepickerProps}>
-                                    <DatePicker.Input {...tilDato.inputProps} label="Periode t.o.m" size="small" />
-                                </DatePicker>
-                            </HGrid>
-                            <RadioGroup legend="Oppfølging i valgt periode" size="small" value={valgtOppfolging}>
-                                <BarInputRadio
-                                    filterVerdi={HAR_HATT_OPPFOLGING}
-                                    handleChange={handleRadioButtonChange}
-                                    labelTekst={ferdigfilterListeLabelTekst[HAR_HATT_OPPFOLGING]}
-                                    statustall={0}
-                                />
-                                <BarInputRadio
-                                    filterVerdi={HAR_IKKE_HATT_OPPFOLGING}
-                                    handleChange={handleRadioButtonChange}
-                                    labelTekst={ferdigfilterListeLabelTekst[HAR_IKKE_HATT_OPPFOLGING]}
-                                    statustall={0}
-                                />
-                            </RadioGroup>
-                        </VStack>
-                    </div>
-                )}
+            </RadioGroup>
+            {visSisteOppfolging && (
+                <div className="forste-barlabel-i-gruppe">
+                    <SisteOppfolgingFilter
+                        value={valgtOppfolging}
+                        onChange={value =>
+                            dispatchFiltreringStatusChanged(leggTilFerdigFilter(ferdigfilterListe, value))
+                        }
+                        onReset={() =>
+                            dispatchFiltreringStatusChanged(
+                                ferdigfilterListe.filter(filter => !erOppfolgingsvalg(filter))
+                            )
+                        }
+                    />
+                </div>
+            )}
+            <RadioGroup
+                hideLegend
+                legend=""
+                value={ferdigfilterListe.filter(ferdigFilter => !CHECKBOX_FILTER.includes(ferdigFilter))[0] ?? ''}
+            >
                 <div className="forste-barlabel-i-gruppe">
                     {oversiktType === OversiktType.minOversikt && (
                         <BarInputRadio

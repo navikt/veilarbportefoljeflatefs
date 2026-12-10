@@ -2,7 +2,7 @@ import {Action, combineReducers, Reducer} from 'redux';
 import {LocalStorageScope, persistentReducer} from './utils/persistentReducer';
 import {valgtEnhetReducer, ValgtEnhetState} from './ducks/valgt-enhet';
 import {portefoljeReducer, PortefoljeState} from './ducks/portefolje';
-import {pagineringReducer} from './ducks/paginering';
+import {pagineringReducer, PagineringState} from './ducks/paginering';
 import {sorteringReducer, VeilederoversiktSortering} from './ducks/sortering';
 import {veiledereReducer, VeiledereState} from './ducks/veiledere';
 import {PortefoljeStorrelser, portefoljestorrelserReducer} from './ducks/portefoljestorrelser';
@@ -38,6 +38,8 @@ import {statustallEnhetReducer, StatustallEnhetState} from './ducks/statustall/s
 import {brukerIKontekstReducer, BrukerIKontekstState} from './ducks/bruker-i-kontekst';
 import {huskelappReducer} from './ducks/huskelapp';
 import {fargekategoriReducer} from './ducks/fargekategori';
+import {sisteOppfolgingFilterReducer} from './ducks/siste-oppfolging-filter';
+import {SisteOppfolgingFilter} from './filtrering/filtrering-status/siste-oppfolging-filter-utils';
 
 /**
  * Hjelpefunksjon for å conditionally kjøre reducere på en action
@@ -67,6 +69,7 @@ function named<S, A extends Action>(
 }
 
 export interface AppState {
+    sisteOppfolgingFilter: SisteOppfolgingFilter;
     ui: {
         valgteKolonnerMinOversikt: ValgteKolonnerState;
         valgteKolonnerEnhetensOversikt: ValgteKolonnerState;
@@ -75,7 +78,7 @@ export interface AppState {
     };
     valgtEnhet: ValgtEnhetState;
     portefolje: PortefoljeState;
-    paginering: any;
+    paginering: PagineringState;
     sortering: VeilederoversiktSortering;
     veiledere: VeiledereState;
     portefoljestorrelser: PortefoljeStorrelser;
@@ -84,11 +87,11 @@ export interface AppState {
     filtreringEnhetensOversikt: FiltervalgModell;
     filtreringMinoversikt: FiltervalgModell;
     filtreringVeilederoversikt: FiltervalgModell;
-    modal: any;
-    serverfeilModal: any;
-    feilmeldingModal: any;
-    huskelapp: any;
-    fargekategori: any;
+    modal: ReturnType<typeof modalReducer>;
+    serverfeilModal: ReturnType<typeof serverfeilModalReducer>;
+    feilmeldingModal: ReturnType<typeof feilmedlingModalReducer>;
+    huskelapp: ReturnType<typeof huskelappReducer>;
+    fargekategori: ReturnType<typeof fargekategoriReducer>;
     enhettiltak: EnhettiltakState;
     features: FeaturesState;
     veiledergrupper: LagretFilterState;
@@ -108,6 +111,7 @@ export interface AppState {
 }
 
 export default combineReducers({
+    sisteOppfolgingFilter: sisteOppfolgingFilterReducer,
     ui: combineReducers({
         valgteKolonnerMinOversikt: persistentReducer(
             LocalStorageScope.MIN_OVERSIKT_VALGTE_KOLONNER_STATE,

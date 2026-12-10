@@ -86,7 +86,8 @@ export enum Kolonne {
     HAR_AKTIV_PERIODE_I_ARBEIDSSOEKERREGISTERET = 'har_aktiv_periode_i_arbeidssokerregisteret',
     HAR_IKKE_AKTIV_PERIODE_I_ARBEIDSSOEKERREGISTERET = 'har_ikke_aktiv_periode_i_arbeidssokerregisteret',
     SISTE_OPPFOLGING = 'siste_oppfolging',
-    TYPE_OPPFOLGING = 'type_oppfolging'
+    TYPE_OPPFOLGING = 'type_oppfolging',
+    NESTE_MOTE = 'neste_mote'
 }
 
 export enum OversiktType {

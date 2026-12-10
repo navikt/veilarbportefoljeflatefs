@@ -1,17 +1,28 @@
 import {Tiltak} from '../../ducks/enhettiltak';
 import {OrNothing} from '../../utils/types/types';
-import {MINE_FARGEKATEGORIER} from '../filter-konstanter';
+import {HAR_HATT_OPPFOLGING, HAR_IKKE_HATT_OPPFOLGING, MINE_FARGEKATEGORIER} from '../filter-konstanter';
 
-export const CHECKBOX_FILTER = ['UFORDELTE_BRUKERE', 'NYE_BRUKERE_FOR_VEILEDER', MINE_FARGEKATEGORIER];
+export const erOppfolgingsvalg = (filter: string) =>
+    filter === HAR_HATT_OPPFOLGING || filter === HAR_IKKE_HATT_OPPFOLGING;
+
+export const CHECKBOX_FILTER = [
+    'UFORDELTE_BRUKERE',
+    'NYE_BRUKERE_FOR_VEILEDER',
+    MINE_FARGEKATEGORIER,
+    HAR_HATT_OPPFOLGING,
+    HAR_IKKE_HATT_OPPFOLGING
+];
 
 export function leggTilFerdigFilter(filterListe: string[], filter: string): string[] {
-    if (CHECKBOX_FILTER.includes(filter)) {
+    if (erOppfolgingsvalg(filter)) {
+        return [...filterListe.filter(valg => !erOppfolgingsvalg(valg)), filter];
+    } else if (CHECKBOX_FILTER.includes(filter)) {
         return [...filterListe, filter];
     } else if (!filterListe.includes(filter)) {
         const checkboxFilter = filterListe.filter(valgtfilter => CHECKBOX_FILTER.includes(valgtfilter));
         return [...checkboxFilter, filter];
     }
-    return [filter];
+    return [...filterListe.filter(erOppfolgingsvalg), filter];
 }
 
 export function fjernFerdigfilter(valgtFilterList: string[], removeFilter: string): string[] {
