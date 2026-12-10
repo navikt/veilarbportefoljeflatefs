@@ -100,7 +100,7 @@ export function tilDataGridSortering(
 const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
-const IKONKOLONNE_BREDDE = {defaultValue: 48};
+const IKONKOLONNE_BREDDE = {defaultValue: 64};
 
 export const huskelappPanelKolonne = (
     apneHuskelapper: string[],
@@ -116,19 +116,21 @@ export const huskelappPanelKolonne = (
         }
         const apen = apneHuskelapper.includes(bruker.guid);
         return (
-            <Button
-                variant="tertiary"
-                data-color="neutral"
-                size="xsmall"
-                aria-expanded={apen}
-                aria-label={apen ? 'Skjul huskelapp' : 'Vis huskelapp'}
-                icon={apen ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
-                onClick={() =>
-                    settApneHuskelapper(
-                        apen ? apneHuskelapper.filter(id => id !== bruker.guid) : [...apneHuskelapper, bruker.guid]
-                    )
-                }
-            />
+            <span className="portefoljetabell__ikon">
+                <Button
+                    variant="tertiary"
+                    data-color="neutral"
+                    size="xsmall"
+                    aria-expanded={apen}
+                    aria-label={apen ? 'Skjul huskelapp' : 'Vis huskelapp'}
+                    icon={apen ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+                    onClick={() =>
+                        settApneHuskelapper(
+                            apen ? apneHuskelapper.filter(id => id !== bruker.guid) : [...apneHuskelapper, bruker.guid]
+                        )
+                    }
+                />
+            </span>
         );
     }
 });
@@ -159,7 +161,12 @@ function lagKolonner({
             ),
             sorteringsfelt: Sorteringsfelt.FARGEKATEGORI,
             width: IKONKOLONNE_BREDDE,
-            bodyCell: bruker => bruker.fnr && <FargekategoriTabellradKnapp bruker={bruker} readOnly={!erMinOversikt} />
+            bodyCell: bruker =>
+                bruker.fnr && (
+                    <span className="portefoljetabell__ikon">
+                        <FargekategoriTabellradKnapp bruker={bruker} readOnly={!erMinOversikt} />
+                    </span>
+                )
         },
         {
             id: 'huskelapp-ikon',
@@ -172,7 +179,12 @@ function lagKolonner({
             ),
             sorteringsfelt: Sorteringsfelt.HUSKELAPP,
             width: IKONKOLONNE_BREDDE,
-            bodyCell: bruker => bruker.fnr && <HuskelappIkonInngang bruker={bruker} />
+            bodyCell: bruker =>
+                bruker.fnr && (
+                    <span className="portefoljetabell__ikon">
+                        <HuskelappIkonInngang bruker={bruker} />
+                    </span>
+                )
         },
         {
             id: 'navn',

@@ -2,7 +2,7 @@
     --portefoljetabell-sticky-top: 0;
     display: flex;
     isolation: isolate;
-    max-height: calc(100vh - var(--portefoljetabell-sticky-top) - 2.5rem);
+    max-height: calc(100vh - var(--portefoljetabell-sticky-top) - 2.7rem);
 }
 
 .portefoljetabell .aksel-data-grid {
@@ -46,12 +46,23 @@
     padding-block: var(--ax-space-4);
 }
 
+/*Med layout=fixed legger datagrid på en tom kolonne for å alltid ha samme bredde på tabellen. Skjules her */
 .portefoljetabell .aksel-data-table__filler-cell {
     display: none;
 }
 
+/*Fjerner default datagrid kolonne for å utvide rader med huskelapp, vi har erstatta med en egen en*/
 .portefoljetabell--huskelapp .aksel-data-table__tr > .aksel-data-table__cell:first-child {
     display: none;
+}
+
+/*Om man skal ha sticky colonner må default datagrid kolonna for å utvide rader med huskelapp bli håndtert her også*/
+.portefoljetabell--huskelapp .aksel-data-table__tr > .aksel-data-table__cell[data-sticky='start']:nth-child(2) {
+    left: 0 !important;
+}
+
+.portefoljetabell--huskelapp .aksel-data-table__tr > .aksel-data-table__cell[data-sticky='start']:nth-child(3) {
+    left: 50px !important;
 }
 
 .portefoljetabell .aksel-data-table__tbody th {
@@ -62,9 +73,22 @@
     display: inline-flex;
 }
 
-.portefoljetabell__ikon svg {
-    width: 1.25rem;
-    height: 1.25rem;
+.aksel-data-table__cell-content:has(.portefoljetabell__ikon) {
+    padding-inline: var(--ax-space-8);
+}
+
+.aksel-data-table__column-header .portefoljetabell__ikon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.portefoljetabell .aksel-data-table__cell .fargekategori-tabellrad-knapp {
+    margin-right: 0;
+}
+
+.portefoljetabell .aksel-data-table__cell .fargekategori-tabellrad-knapp-readonly {
+    min-width: 0;
+    padding-left: 0;
 }
 
 .portefoljetabell__etiketter {
