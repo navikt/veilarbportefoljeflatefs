@@ -249,9 +249,14 @@ export interface ArbeidssoekerregisteretData {
 }
 
 export interface SisteOppfolgingData {
-    sisteMoteGjennomfort: string;
-    motereferat: string;
-    nesteMotePlanlagt: string;
-    sisteMeldingVeileder: string;
-    sisteMeldingBruker: string;
+    sisteMoteGjennomfort: SisteOppfolgingType | null;
+    motereferat: SisteOppfolgingType | null;
+    nesteMotePlanlagt: SisteOppfolgingType | null;
+    sisteMeldingVeileder: SisteOppfolgingType | null;
+    sisteMeldingBruker: SisteOppfolgingType | null;
+}
+
+export interface SisteOppfolgingType {
+    tidspunkt: string;
+    id: string;
 }

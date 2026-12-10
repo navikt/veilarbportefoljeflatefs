@@ -355,11 +355,31 @@ const lagSykmeldtData = (): SykmeldtData | null => {
 const lagSisteOppfolgingData: () => SisteOppfolgingData | null = () =>
     Math.random() > 0.5
         ? {
-              sisteMoteGjennomfort: Math.random() > 0.5 ? randomDate({past: true}) : '',
-              motereferat: Math.random() > 0.5 ? randomDate({past: true}) : '',
-              nesteMotePlanlagt: Math.random() > 0.5 ? randomDate({past: true}) : '',
-              sisteMeldingVeileder: Math.random() > 0.5 ? randomDate({past: true}) : '',
-              sisteMeldingBruker: Math.random() > 0.5 ? randomDate({past: true}) : ''
+              sisteMoteGjennomfort: Math.random() > 0.5 ?
+                  {
+                      tidspunkt:    randomDate({past: true}),
+                      id: crypto.randomUUID()
+                  } : null,
+              motereferat: Math.random() > 0.5 ?
+                  {
+                      tidspunkt:    randomDate({past: true}),
+                      id: crypto.randomUUID()
+                  } : null,
+              nesteMotePlanlagt: Math.random() > 0.5 ?
+                  {
+                      tidspunkt:    randomDate({past: true}),
+                      id: crypto.randomUUID()
+                  } : null,
+              sisteMeldingVeileder: Math.random() > 0.5 ?
+                  {
+                      tidspunkt:    randomDate({past: true}),
+                      id: crypto.randomUUID()
+                  } : null,
+              sisteMeldingBruker: Math.random() > 0.5 ?
+                  {
+                      tidspunkt:    randomDate({past: true}),
+                      id: crypto.randomUUID()
+                  } : null
           }
         : null;
 
