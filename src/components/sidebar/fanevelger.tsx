@@ -1,6 +1,7 @@
 import {ReactNode} from 'react';
 import {SidebarTab} from './sidebar-tab';
-import {FiltreringStatus, StatustallForStatusfane} from '../../filtrering/filtrering-status/filtrering-status';
+import {FiltreringStatus} from '../../filtrering/filtrering-status/filtrering-status';
+import {StatustallInnhold} from '../../ducks/statustall/statustall-typer';
 import {oppdaterKolonneAlternativer, OversiktType} from '../../ducks/ui/valgte-kolonner';
 import {FiltervalgModell} from '../../typer/filtervalg-modell';
 import {OrNothing} from '../../utils/types/types';
@@ -20,19 +21,10 @@ interface Props {
     oversiktType: OversiktType;
     filtervalg: FiltervalgModell;
     enhettiltak: OrNothing<Tiltak>;
-    statustall: StatustallForStatusfane;
-    lukkSidemeny: () => void;
+    statustall: StatustallInnhold;
 }
 
-export const Fanevelger = ({
-    valgtFane,
-    fanetittel,
-    oversiktType,
-    filtervalg,
-    enhettiltak,
-    statustall,
-    lukkSidemeny
-}: Props) => {
+export const Fanevelger = ({valgtFane, fanetittel, oversiktType, filtervalg, enhettiltak, statustall}: Props) => {
     const dispatch = useAppDispatch();
 
     const doEndreFiltervalg = (filterId: string, filterVerdi: ReactNode) => {

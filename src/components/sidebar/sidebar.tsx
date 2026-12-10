@@ -1,4 +1,4 @@
-import {Dispatch, ReactNode, useRef} from 'react';
+import {ReactNode, useRef} from 'react';
 import {Tabs} from '@navikt/ds-react';
 import {FunnelIcon, PersonGroupIcon, StarIcon, VitalsIcon} from '@navikt/aksel-icons';
 import {SidebarTabs, useSidebarViewStore} from '../../store/sidebar/sidebar-view-store';
@@ -9,15 +9,16 @@ import {OversiktType} from '../../ducks/ui/valgte-kolonner';
 import {useOutsideClick} from '../../hooks/use-outside-click';
 import {useWindowWidth} from '../../hooks/use-window-width';
 import {SIDEBAR_TAB_ENDRET, skjulSidebar, visSidebar} from '../../ducks/sidebar-tab';
-import {StatustallForStatusfane} from '../../filtrering/filtrering-status/filtrering-status';
+import {StatustallInnhold} from '../../ducks/statustall/statustall-typer';
 import {Fanevelger} from './fanevelger';
 import {Tab} from './Tab';
 import './sidebar.css';
 
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
+import {AppDispatch} from '../../store';
 
 interface EndreSideBarProps {
-    dispatch: Dispatch<any>;
+    dispatch: AppDispatch;
     currentOversiktType: OversiktType;
     requestedTab: SidebarTabs | '';
 }
@@ -58,7 +59,7 @@ interface SidebarProps {
     filtervalg: FiltervalgModell;
     enhettiltak: OrNothing<Tiltak>;
     oversiktType: OversiktType;
-    statustall: StatustallForStatusfane;
+    statustall: StatustallInnhold;
 }
 
 export const Sidebar = ({filtervalg, enhettiltak, oversiktType, statustall}: SidebarProps) => {
@@ -135,7 +136,6 @@ export const Sidebar = ({filtervalg, enhettiltak, oversiktType, statustall}: Sid
                                         filtervalg={filtervalg}
                                         enhettiltak={enhettiltak}
                                         statustall={statustall}
-                                        lukkSidemeny={lukkSidemeny}
                                     />
                                 </Tabs.Panel>
                             ))}

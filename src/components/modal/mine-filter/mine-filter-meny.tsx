@@ -19,7 +19,7 @@ export function Meny({setValgtVisningstype, sisteFilterNavn}: Props) {
             </Button>
 
             <BodyShort size="small" className="tekst" data-testid="mine-filter_modal_oppdater-filter-tekst">
-                Oppdater <strong>"{sisteFilterNavn}"</strong> ved å klikke på knappen under.
+                Oppdater <strong>&quot;{sisteFilterNavn}&quot;</strong> ved å klikke på knappen under.
             </BodyShort>
 
             <Button
