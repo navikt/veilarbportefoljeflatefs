@@ -31,7 +31,8 @@ const innstillinger: DataGrid.Settings = {
     textSize: 'small',
     rowDensity: 'tight',
     columnDividers: true,
-    truncateContent: false
+    truncateContent: false,
+    stickyColumns: {start: 1, end: 1}
 };
 
 export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
