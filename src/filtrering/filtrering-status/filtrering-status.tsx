@@ -47,6 +47,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
 
     const dispatch = useAppDispatch();
     const valgtOppfolging = ferdigfilterListe.find(erOppfolgingsvalg) ?? '';
+    const valgtStatus = ferdigfilterListe.find(filter => !CHECKBOX_FILTER.includes(filter)) ?? '';
     function dispatchFiltreringStatusChanged(ferdigFilterListe: string[]) {
         dispatch(pagineringSetup({side: 1}));
         dispatch(endreFiltervalg(Filtervalg.ferdigfilterListe, ferdigFilterListe, oversiktType));
@@ -97,11 +98,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                     />
                 )}
             </div>
-            <RadioGroup
-                hideLegend
-                legend=""
-                value={ferdigfilterListe.filter(ferdigFilter => !CHECKBOX_FILTER.includes(ferdigFilter))[0] ?? ''}
-            >
+            <RadioGroup hideLegend legend="" value={valgtStatus}>
                 <div className="forste-barlabel-i-gruppe">
                     <BarInputRadio
                         filterVerdi={TRENGER_OPPFOLGINGSVEDTAK}
@@ -206,11 +203,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                     />
                 </div>
             )}
-            <RadioGroup
-                hideLegend
-                legend=""
-                value={ferdigfilterListe.filter(ferdigFilter => !CHECKBOX_FILTER.includes(ferdigFilter))[0] ?? ''}
-            >
+            <RadioGroup hideLegend legend="" value={valgtStatus}>
                 <div className="forste-barlabel-i-gruppe">
                     {oversiktType === OversiktType.minOversikt && (
                         <BarInputRadio

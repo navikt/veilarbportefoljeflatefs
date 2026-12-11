@@ -350,46 +350,20 @@ const lagSykmeldtData = (): SykmeldtData | null => {
     };
 };
 
-const lagSisteOppfolgingData: () => SisteOppfolgingData | null = () =>
-    Math.random() > 0.5
-        ? {
-              sisteMoteGjennomfort:
-                  Math.random() > 0.5
-                      ? {
-                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
-                            id: crypto.randomUUID()
-                        }
-                      : null,
-              motereferat:
-                  Math.random() > 0.5
-                      ? {
-                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
-                            id: crypto.randomUUID()
-                        }
-                      : null,
-              nesteMotePlanlagt:
-                  Math.random() > 0.5
-                      ? {
-                            tidspunkt: randomDateInNearFuture(),
-                            id: crypto.randomUUID()
-                        }
-                      : null,
-              sisteMeldingVeileder:
-                  Math.random() > 0.5
-                      ? {
-                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
-                            id: crypto.randomUUID()
-                        }
-                      : null,
-              sisteMeldingBruker:
-                  Math.random() > 0.5
-                      ? {
-                            tidspunkt: faker.date.recent({days: 180}).toISOString(),
-                            id: crypto.randomUUID()
-                        }
-                      : null
-          }
-        : null;
+const lagSisteOppfolgingData = (): SisteOppfolgingData | null => {
+    const lagHendelse = (lagTidspunkt = () => faker.date.recent({days: 180}).toISOString()) =>
+        faker.helpers.maybe(() => ({tidspunkt: lagTidspunkt(), id: crypto.randomUUID()})) ?? null;
+
+    return (
+        faker.helpers.maybe(() => ({
+            sisteMoteGjennomfort: lagHendelse(),
+            motereferat: lagHendelse(),
+            nesteMotePlanlagt: lagHendelse(randomDateInNearFuture),
+            sisteMeldingVeileder: lagHendelse(),
+            sisteMeldingBruker: lagHendelse()
+        })) ?? null
+    );
+};
 
 const lagArbeidssoekerregisteretData = (): ArbeidssoekerregisteretData | null => {
     const harPeriode = Math.random() > 0.3;

@@ -49,14 +49,15 @@ export function SisteOppfolgingFilter({value, onChange, onReset}: Props) {
         allowTwoDigitYear: false,
         onDateChange: dato =>
             endre({fraDato: dato ? dayjs(dato).format('YYYY-MM-DD') : undefined, datoFeil: undefined}),
-        onValidate: val =>
-            endre({
-                datoFeil: val.isAfter
-                    ? 'Velg dagens dato eller en tidligere dato.'
-                    : !val.isValidDate && !val.isEmpty
-                      ? 'Skriv en gyldig dato som dd.mm.åååå.'
-                      : undefined
-            })
+        onValidate: val => {
+            let datoFeil: string | undefined;
+            if (val.isAfter) {
+                datoFeil = 'Velg dagens dato eller en tidligere dato.';
+            } else if (!val.isValidDate && !val.isEmpty) {
+                datoFeil = 'Skriv en gyldig dato som dd.mm.åååå.';
+            }
+            endre({datoFeil});
+        }
     });
 
     const synkroniserTomDato = useEffectEvent(() => {
