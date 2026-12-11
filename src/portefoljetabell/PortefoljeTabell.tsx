@@ -16,7 +16,8 @@ import {updateLastPath} from '../utils/url-utils';
 import {getFeilmeldingForReducer} from '../innholdslaster/get-feilmelding-for-reducer';
 import {loggVisningAvAlert} from '../umami/logg-visning-av-alert';
 import {BrukerModell} from '../typer/bruker-modell';
-import {huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
+import {useElementBredde} from '../hooks/use-element-bredde';
+import {fordelKolonnebredder, huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
 import {useKolonner} from './use-kolonner';
 import './portefoljetabell.css';
 
@@ -30,8 +31,7 @@ const innstillinger: DataGrid.Settings = {
     textSize: 'small',
     rowDensity: 'tight',
     columnDividers: true,
-    truncateContent: false,
-    stickyColumns: {start: 1}
+    truncateContent: false
 };
 
 export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
@@ -44,6 +44,12 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     const kolonner = useKolonner(oversiktType);
     const [apneHuskelapper, setApneHuskelapper] = useState<string[]>([]);
     const tabellRef = useRef<HTMLTableElement>(null);
+    const [tabellbreddeRef, tabellbredde] = useElementBredde<HTMLElement>();
+    const [endredeBredder, setEndredeBredder] = useState<Record<string, number>>({});
+
+    useLayoutEffect(() => {
+        tabellbreddeRef(tabellRef.current?.parentElement ?? null);
+    }, [tabellbreddeRef]);
 
     const erMinOversikt = oversiktType === OversiktType.minOversikt;
     const tilordningerStatus = portefolje.tilordningerstatus !== STATUS.RELOADING ? STATUS.OK : STATUS.RELOADING;
@@ -92,8 +98,14 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     };
 
     const tabellKolonner = useMemo(
-        () => (erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner),
-        [kolonner, erMinOversikt, apneHuskelapper, enhetId]
+        () =>
+            fordelKolonnebredder(
+                erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner,
+                tabellbredde,
+                endredeBredder,
+                (id, bredde) => setEndredeBredder(forrige => ({...forrige, [id]: bredde}))
+            ),
+        [kolonner, erMinOversikt, apneHuskelapper, enhetId, tabellbredde, endredeBredder]
     );
 
     return (

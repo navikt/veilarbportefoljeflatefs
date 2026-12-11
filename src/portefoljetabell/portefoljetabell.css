@@ -9,18 +9,16 @@
     container-type: inline-size;
 }
 
-.portefoljetabell .aksel-data-table__border-wrapper {
-    width: fit-content;
-    max-width: 100%;
-}
-
-.portefoljetabell .aksel-data-table__scroll-wrapper {
-    container-type: normal;
-}
-
 .portefoljetabell .aksel-data-table {
     --__axc-data-table-text-size: var(--ax-font-size-small);
+    width: 100%;
+}
+
+.portefoljetabell .aksel-data-table__cell,
+.portefoljetabell .aksel-data-table__cell-content {
     min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .portefoljetabell .aksel-data-table__cell {
@@ -44,11 +42,6 @@
     block-size: auto;
     min-block-size: calc(var(--__axc-data-table-density) + 1.5rem);
     padding-block: var(--ax-space-4);
-}
-
-/*Med layout=fixed legger datagrid på en tom kolonne for å alltid ha samme bredde på tabellen. Skjules her */
-.portefoljetabell .aksel-data-table__filler-cell {
-    display: none;
 }
 
 /*Fjerner default datagrid kolonne for å utvide rader med huskelapp, vi har erstatta med en egen en*/
