@@ -205,11 +205,7 @@ export const veilarbportefoljeHandlers: RequestHandler[] = [
         '/veilarbportefolje/api/v1/hent-huskelapp-for-bruker',
         withAuth(async ({request}) => {
             const hentHuskelappRequest = (await request.json()) as {fnr: string; enhetId: string};
-            const randomize = rnd(0, 1);
-
-            return randomize > 0.5
-                ? HttpResponse.json(hentHuskelappForBruker(hentHuskelappRequest.fnr, hentHuskelappRequest.enhetId))
-                : new HttpResponse(null, {status: 200});
+            return HttpResponse.json(hentHuskelappForBruker(hentHuskelappRequest.fnr));
         })
     ),
     http.post(

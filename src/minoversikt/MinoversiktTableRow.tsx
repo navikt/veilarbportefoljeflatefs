@@ -1,7 +1,7 @@
-import {MouseEvent, useEffect, useLayoutEffect, useState} from 'react';
+import {MouseEvent, useLayoutEffect, useState} from 'react';
 import {Collapse} from 'react-collapse';
 import classNames from 'classnames';
-import {Checkbox, Tag} from '@navikt/ds-react';
+import {Checkbox} from '@navikt/ds-react';
 import {BrukerpanelKnapp} from '../components/tabell/brukerpanel-knapp';
 import {Etiketter} from '../components/tabell/etiketter';
 import {BrukerModell} from '../typer/bruker-modell';
@@ -38,6 +38,7 @@ export function MinoversiktTableRow({
     onClick
 }: Props) {
     const [brukerpanelApent, setBrukerpanelApent] = useState<boolean>(false);
+    const visBrukerpanel = brukerpanelApent && !!bruker.huskelapp;
     const dispatch = useAppDispatch();
 
     const scrollToLastPos = () => {
@@ -52,20 +53,14 @@ export function MinoversiktTableRow({
         }
     }, [varForrigeBruker]);
 
-    useEffect(() => {
-        if (!bruker.huskelapp) {
-            setBrukerpanelApent(false);
-        }
-    }, [bruker.huskelapp]);
-
     function handleBrukerpanelKnappClick(event) {
         event.preventDefault();
-        setBrukerpanelApent(!brukerpanelApent);
+        setBrukerpanelApent(!visBrukerpanel);
         if (onClick) {
             onClick(event);
         }
 
-        if (!brukerpanelApent) {
+        if (!visBrukerpanel) {
             dispatch(hentHuskelappForBruker(bruker.fnr, enhetId));
         }
     }
@@ -112,19 +107,14 @@ export function MinoversiktTableRow({
                 />
                 <div className="brukerliste__gutter-right">
                     <div className="brukerliste__etiketter">
-                        <Etiketter bruker={bruker} />
-                        {bruker.etiketter.nyForVeileder && (
-                            <Tag data-color="info" className="tabell-etikett" variant="outline" size="small">
-                                Ny bruker
-                            </Tag>
-                        )}
+                        <Etiketter bruker={bruker} visNyBruker />
                     </div>
                     {!!bruker.huskelapp && (
-                        <BrukerpanelKnapp apen={brukerpanelApent} onClick={handleBrukerpanelKnappClick} />
+                        <BrukerpanelKnapp apen={visBrukerpanel} onClick={handleBrukerpanelKnappClick} />
                     )}
                 </div>
             </div>
-            <Collapse isOpened={brukerpanelApent}>
+            <Collapse isOpened={visBrukerpanel}>
                 {bruker.huskelapp && <HuskelappPanelvisning huskelapp={bruker.huskelapp} bruker={bruker} />}
             </Collapse>
         </li>

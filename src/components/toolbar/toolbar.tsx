@@ -66,7 +66,7 @@ export function Toolbar({
         }
     };
 
-    const windowWidth = useWindowWidth() < 1200;
+    const windowWidth = useWindowWidth() < 1250;
     const shouldHaveToolbarHiddenClassName: boolean =
         (scrolling && isSidebarHidden && !windowWidth) ||
         (scrolling && windowWidth && !isSidebarHidden) ||
