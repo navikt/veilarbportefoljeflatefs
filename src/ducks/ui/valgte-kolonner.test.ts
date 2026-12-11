@@ -9,12 +9,20 @@ import {
 } from './valgte-kolonner';
 import {getMuligeKolonner} from './valgte-kolonner-selectors';
 import {initialState as filtervalg} from '../filtrering';
+import {HAR_HATT_OPPFOLGING, HAR_IKKE_HATT_OPPFOLGING} from '../../filtrering/filter-konstanter';
 
 describe('oppfølgingskolonner', () => {
-    it.each(Object.values(OversiktType))('er bare tilgjengelige i Min oversikt (%s)', oversikt => {
-        const kolonner = getMuligeKolonner(filtervalg, oversikt);
-        expect(kolonner.includes(Kolonne.SISTE_OPPFOLGING)).toBe(oversikt === OversiktType.minOversikt);
-        expect(kolonner.includes(Kolonne.TYPE_OPPFOLGING)).toBe(oversikt === OversiktType.minOversikt);
+    const oppfolgingskolonner = [Kolonne.SISTE_OPPFOLGING, Kolonne.TYPE_OPPFOLGING, Kolonne.NESTE_MOTE];
+
+    it.each([
+        [OversiktType.minOversikt, [], []],
+        [OversiktType.minOversikt, [HAR_HATT_OPPFOLGING], oppfolgingskolonner],
+        [OversiktType.minOversikt, [HAR_IKKE_HATT_OPPFOLGING], [Kolonne.NESTE_MOTE]],
+        [OversiktType.enhetensOversikt, [HAR_HATT_OPPFOLGING], []],
+        [OversiktType.veilederOversikt, [HAR_HATT_OPPFOLGING], []]
+    ])('viser riktige kolonner i %s med hovedvalg %j', (oversikt, ferdigfilterListe, forventet) => {
+        const kolonner = getMuligeKolonner({...filtervalg, ferdigfilterListe}, oversikt);
+        expect(kolonner.filter(kolonne => oppfolgingskolonner.includes(kolonne))).toEqual(forventet);
     });
 });
 
