@@ -4,10 +4,10 @@ import {STATUS} from '../../ducks/utils';
 
 interface Props {
     children: ReactNode;
-    apiResponse: {status: string; data: {response?: Response; data: string | {data: string[]; errors: string[]}}};
+    apiResponse: {status?: string; data: {response?: Response; data?: string | {data: string[]; errors: string[]}}};
 }
 
-function isString(data: string | {data: string[]; errors: string[]}): data is string {
+function isString(data: unknown): data is string {
     return typeof data === 'string';
 }
 

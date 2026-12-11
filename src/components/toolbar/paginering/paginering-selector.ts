@@ -4,7 +4,7 @@ export function selectSide(state: AppState): number {
     return state.paginering.side;
 }
 
-export function selectSeFlere(state: AppState): boolean {
+export function selectSeFlere(state: AppState): boolean | undefined {
     return state.paginering.seFlere;
 }
 

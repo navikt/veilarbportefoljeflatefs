@@ -1,4 +1,5 @@
-import {OversiktType} from '../ducks/ui/valgte-kolonner';
+import {Kolonne, OversiktType} from '../ducks/ui/valgte-kolonner';
+import {Header} from '../components/tabell/header';
 import VelgalleCheckboks from '../components/toolbar/velgalle-checkboks';
 import {NavnHeader} from '../components/tabell/headerCells/NavnHeader';
 import {FnrHeader} from '../components/tabell/headerCells/FnrHeader';
@@ -77,7 +78,8 @@ import {SykmeldtSluttdatoHeader} from '../components/tabell/headerCells/Sykmeldt
 import {SykmeldtHarArbeidsgiverHeader} from '../components/tabell/headerCells/SykmeldtHarArbeidsgiverHeader';
 import {ArbeidssoekerPeriodeStartdatoHeader} from '../components/tabell/headerCells/ArbeidssoekerPeriodeStartdatoHeader';
 import {ArbeidssoekerPeriodeAvsluttetdatoHeader} from '../components/tabell/headerCells/ArbeidssoekerPeriodeAvsluttetdatoHeader';
-
+import {SisteOppfolgingHeader} from '../components/tabell/headerCells/SisteOppfolgingHeader';
+import {TypeOppfolgingHeader} from '../components/tabell/headerCells/TypeOppfolgingHeader';
 export function MinoversiktTableHeader() {
     const {
         filtervalg,
@@ -122,6 +124,11 @@ export function MinoversiktTableHeader() {
 
                 <OppfolgingStartetHeader {...sorteringTilHeaderCell} />
                 <TildeltTidspunktHeader {...sorteringTilHeaderCell} />
+                <SisteOppfolgingHeader {...sorteringTilHeaderCell} />
+                <TypeOppfolgingHeader {...sorteringTilHeaderCell} />
+                <Header skalVises={valgteKolonner.includes(Kolonne.NESTE_MOTE)} className="col col-xs-2">
+                    Neste møte
+                </Header>
 
                 <DagpengerArenaGjenstaendeUkerRettighetHeader {...sorteringTilHeaderCell} filtervalg={filtervalg} />
 

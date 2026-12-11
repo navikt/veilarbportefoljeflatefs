@@ -84,7 +84,10 @@ export enum Kolonne {
     SYKMELDT_SLUTTDATO = 'sykmeldt_sluttdato',
     SYKMELDT_HAR_ARBEIDSGIVER = 'sykmeldt_har_arbeidsgiver',
     HAR_AKTIV_PERIODE_I_ARBEIDSSOEKERREGISTERET = 'har_aktiv_periode_i_arbeidssokerregisteret',
-    HAR_IKKE_AKTIV_PERIODE_I_ARBEIDSSOEKERREGISTERET = 'har_ikke_aktiv_periode_i_arbeidssokerregisteret'
+    HAR_IKKE_AKTIV_PERIODE_I_ARBEIDSSOEKERREGISTERET = 'har_ikke_aktiv_periode_i_arbeidssokerregisteret',
+    SISTE_OPPFOLGING = 'siste_oppfolging',
+    TYPE_OPPFOLGING = 'type_oppfolging',
+    NESTE_MOTE = 'neste_mote'
 }
 
 export enum OversiktType {

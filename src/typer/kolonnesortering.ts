@@ -107,5 +107,7 @@ export enum Sorteringsfelt {
 
     FILTERHENDELSE_DATO_OPPRETTET = 'filterhendelse_dato_opprettet',
     FILTERHENDELSE_DATO_FRIST = 'filterhendelse_dato_frist',
-    FILTERHENDELSE_BESKRIVELSE_ENUM = 'filterhendelse_beskrivelse_enum'
+    FILTERHENDELSE_BESKRIVELSE_ENUM = 'filterhendelse_beskrivelse_enum',
+    SISTE_OPPFOLGING = 'siste_oppfolging',
+    TYPE_OPPFOLGING = 'type_oppfolging'
 }

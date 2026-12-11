@@ -9,5 +9,7 @@ export const SE_FLERE_PAGINERING_STORRELSE = 200;
 
 export const DARKMODE = 'veilarbportefoljeflatefs.darkmode';
 
+export const SISTE_OPPFOLGING = 'veilarbportefoljeflatefs.siste_oppfolging';
+
 //HUSK Å LEGG TIL FEATURE-TOGGLE HER OGSÅ!!!!!!!!!
-export const PORTEFOLJE_FEATURES = [DARKMODE];
+export const PORTEFOLJE_FEATURES = [DARKMODE, SISTE_OPPFOLGING];

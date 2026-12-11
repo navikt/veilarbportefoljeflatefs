@@ -1,7 +1,7 @@
 import {ChangeEvent} from 'react';
 import {Label, RadioGroup} from '@navikt/ds-react';
 import {endreFiltervalg} from '../../ducks/filtrering';
-import {CHECKBOX_FILTER, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
+import {CHECKBOX_FILTER, erOppfolgingsvalg, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
 import {Filtervalg, FiltervalgModell} from '../../typer/filtervalg-modell';
 import {pagineringSetup} from '../../ducks/paginering';
 import {
@@ -27,9 +27,12 @@ import {oppdaterKolonneAlternativer, OversiktType} from '../../ducks/ui/valgte-k
 import {BarInputCheckbox} from '../../components/barinput/barinput-checkbox';
 import {BarInputRadio} from '../../components/barinput/barinput-radio';
 import {tekstAntallBrukere} from '../../utils/tekst-utils';
+import {useFeatureSelector} from '../../hooks/redux/use-feature-selector';
+import {SISTE_OPPFOLGING} from '../../konstanter';
 import {FilterStatusMineFargekategorier} from './fargekategori';
 import {StatustallInnhold} from '../../ducks/statustall/statustall-typer';
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
+import {SisteOppfolgingFilter} from './siste-oppfolging-filter';
 
 interface FiltreringStatusProps {
     filtervalg: FiltervalgModell;
@@ -39,10 +42,13 @@ interface FiltreringStatusProps {
 
 export function FiltreringStatus({filtervalg, oversiktType, statustall}: FiltreringStatusProps) {
     const ferdigfilterListe = filtervalg.ferdigfilterListe;
+    const harFeature = useFeatureSelector();
+    const visSisteOppfolging = harFeature(SISTE_OPPFOLGING) && oversiktType === OversiktType.minOversikt;
 
     const dispatch = useAppDispatch();
-
-    function dispatchFiltreringStatusChanged(ferdigFilterListe) {
+    const valgtOppfolging = ferdigfilterListe.find(erOppfolgingsvalg) ?? '';
+    const valgtStatus = ferdigfilterListe.find(filter => !CHECKBOX_FILTER.includes(filter)) ?? '';
+    function dispatchFiltreringStatusChanged(ferdigFilterListe: string[]) {
         dispatch(pagineringSetup({side: 1}));
         dispatch(endreFiltervalg(Filtervalg.ferdigfilterListe, ferdigFilterListe, oversiktType));
         oppdaterKolonneAlternativer(dispatch, {...filtervalg, ferdigfilterListe: ferdigFilterListe}, oversiktType);
@@ -92,11 +98,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                     />
                 )}
             </div>
-            <RadioGroup
-                hideLegend
-                legend=""
-                value={ferdigfilterListe.filter(ferdigFilter => !CHECKBOX_FILTER.includes(ferdigFilter))[0] ?? ''}
-            >
+            <RadioGroup hideLegend legend="" value={valgtStatus}>
                 <div className="forste-barlabel-i-gruppe">
                     <BarInputRadio
                         filterVerdi={TRENGER_OPPFOLGINGSVEDTAK}
@@ -185,6 +187,23 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         statustall={statustall.kandidatForUtmelding}
                     />
                 </div>
+            </RadioGroup>
+            {visSisteOppfolging && (
+                <div className="forste-barlabel-i-gruppe">
+                    <SisteOppfolgingFilter
+                        value={valgtOppfolging}
+                        onChange={value =>
+                            dispatchFiltreringStatusChanged(leggTilFerdigFilter(ferdigfilterListe, value))
+                        }
+                        onReset={() =>
+                            dispatchFiltreringStatusChanged(
+                                ferdigfilterListe.filter(filter => !erOppfolgingsvalg(filter))
+                            )
+                        }
+                    />
+                </div>
+            )}
+            <RadioGroup hideLegend legend="" value={valgtStatus}>
                 <div className="forste-barlabel-i-gruppe">
                     {oversiktType === OversiktType.minOversikt && (
                         <BarInputRadio

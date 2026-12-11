@@ -1,7 +1,11 @@
 import {useEffect} from 'react';
-import {connect} from 'react-redux';
+import {connect, useSelector} from 'react-redux';
 import {FiltreringLabel} from './filtrering-label';
-import {alleFargekategoriFilterAlternativer, MINE_FARGEKATEGORIER} from '../filter-konstanter';
+import {
+    alleFargekategoriFilterAlternativer,
+    ferdigfilterListeLabelTekst,
+    MINE_FARGEKATEGORIER
+} from '../filter-konstanter';
 import {EnhetModell} from '../../typer/enhet-og-veiledere-modeller';
 import {Filtervalg, FiltervalgModell} from '../../typer/filtervalg-modell';
 import {oppdaterKolonneAlternativer, OversiktType} from '../../ducks/ui/valgte-kolonner';
@@ -13,6 +17,13 @@ import {LagLabelForFiltervalg} from './LagLabelForFiltervalg';
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
 import {Chips, VStack} from '@navikt/ds-react';
 import {FiltreringAlert} from './filtrering-alert';
+import {AppState} from '../../reducer';
+import {useFeatureSelector} from '../../hooks/redux/use-feature-selector';
+import {SISTE_OPPFOLGING} from '../../konstanter';
+import {erOppfolgingsvalg} from '../filtrering-status/filter-utils';
+import {alleOppfolgingstyper, oppfolgingstyper} from '../filtrering-status/siste-oppfolging-filter-utils';
+import {endreOppfolgingFilter} from '../../ducks/siste-oppfolging-filter';
+import {formaterTilNorskDateString} from '../../utils/dato-utils';
 
 interface FiltreringLabelContainerProps {
     enhettiltak: EnhetModell;
@@ -33,6 +44,14 @@ function FiltreringLabelContainer({
     oversiktType
 }: FiltreringLabelContainerProps) {
     const dispatch = useAppDispatch();
+    const harFeature = useFeatureSelector();
+    const {fraDato, typer} = useSelector((state: AppState) => state.sisteOppfolgingFilter);
+    const visOppfolging = oversiktType === OversiktType.minOversikt && harFeature(SISTE_OPPFOLGING);
+    const hovedvalg = visOppfolging && filtervalg.ferdigfilterListe.find(erOppfolgingsvalg);
+    const dato = visOppfolging && formaterTilNorskDateString(fraDato);
+    const typenavn = oppfolgingstyper.filter(type =>
+        (typer.length ? typer : alleOppfolgingstyper).includes(type.value)
+    );
 
     useEffect(() => {
         dispatch(hentMineFilterForVeileder());
@@ -42,28 +61,55 @@ function FiltreringLabelContainer({
         .map(([valgtFilter, valgteFilteralternativer]) => {
             return LagLabelForFiltervalg({
                 valgtFilter,
-                valgteFilteralternativer,
+                valgteFilteralternativer:
+                    valgtFilter === Filtervalg.ferdigfilterListe
+                        ? filtervalg.ferdigfilterListe.filter(filter => !erOppfolgingsvalg(filter))
+                        : valgteFilteralternativer,
                 slettEnkeltfilter: slettEnkelt,
                 enhettiltak
             });
         })
         .reduce((acc, l) => [...acc, ...l], []);
 
+    if (dato) {
+        filterLabels.push(
+            <FiltreringLabel
+                key="oppfolging-fra-dato"
+                label={`Siste oppfølging f.o.m. ${dato}`}
+                slettFilter={() => dispatch(endreOppfolgingFilter({fraDato: undefined, datoFeil: undefined}))}
+            />
+        );
+    }
+
+    if (hovedvalg) {
+        filterLabels.push(
+            <FiltreringLabel
+                key="oppfolging-hovedvalg"
+                label={`${ferdigfilterListeLabelTekst[hovedvalg]}: ${typenavn.map(type => type.label).join(', ')}`}
+                slettFilter={() => {
+                    dispatch(endreOppfolgingFilter({typer: []}));
+                    slettEnkelt(Filtervalg.ferdigfilterListe, hovedvalg);
+                }}
+            />
+        );
+    }
+
+    if (filterLabels.length > 0) {
+        filterLabels.push(
+            <FiltreringLabel
+                key="slett-alle"
+                label="Nullstill filtervalg"
+                slettFilter={slettAlle}
+                skalHaKryssIkon={false}
+                dataColor="neutral"
+            />
+        );
+    }
+
     return (
         <VStack gap="space-16" className={className}>
             <FiltreringAlert oversiktType={oversiktType} />
-            <Chips data-testid="filtrering_label-container">
-                {filterLabels}
-                {filterLabels.length > 0 && (
-                    <FiltreringLabel
-                        key="slett-alle"
-                        label="Nullstill filtervalg"
-                        slettFilter={slettAlle}
-                        skalHaKryssIkon={false}
-                        dataColor="neutral"
-                    />
-                )}
-            </Chips>
+            <Chips data-testid="filtrering_label-container">{filterLabels}</Chips>
         </VStack>
     );
 }

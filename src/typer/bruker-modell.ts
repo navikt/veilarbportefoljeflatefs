@@ -29,6 +29,7 @@ export interface BrukerModell {
     ytelser: Ytelser;
     vedtak14a: Vedtak14a;
     sykmeldt: SykmeldtData | null;
+    sisteOppfolging: SisteOppfolgingData | null;
 
     fargekategori: FargekategoriModell | null;
     fargekategoriEnhetId: string | null;
@@ -245,4 +246,17 @@ export interface ArbeidssoekerregisteretData {
     arbeidssoekerPeriodeStartdato: string;
     arbeidssoekerPeriodeAvsluttetdato: string | null;
     utdanningOgSituasjonSistEndret: string | null;
+}
+
+export interface SisteOppfolgingData {
+    sisteMoteGjennomfort: SisteOppfolgingType | null;
+    motereferat: SisteOppfolgingType | null;
+    nesteMotePlanlagt: SisteOppfolgingType | null;
+    sisteMeldingVeileder: SisteOppfolgingType | null;
+    sisteMeldingBruker: SisteOppfolgingType | null;
+}
+
+export interface SisteOppfolgingType {
+    tidspunkt: string;
+    id: string;
 }
