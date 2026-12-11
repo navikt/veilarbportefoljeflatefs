@@ -71,36 +71,45 @@ function FiltreringLabelContainer({
         })
         .reduce((acc, l) => [...acc, ...l], []);
 
+    if (dato) {
+        filterLabels.push(
+            <FiltreringLabel
+                key="oppfolging-fra-dato"
+                label={`Siste oppfølging f.o.m. ${dato}`}
+                slettFilter={() => dispatch(endreOppfolgingFilter({fraDato: undefined, datoFeil: undefined}))}
+            />
+        );
+    }
+
+    if (hovedvalg) {
+        filterLabels.push(
+            <FiltreringLabel
+                key="oppfolging-hovedvalg"
+                label={`${ferdigfilterListeLabelTekst[hovedvalg]}: ${typenavn.map(type => type.label).join(', ')}`}
+                slettFilter={() => {
+                    dispatch(endreOppfolgingFilter({typer: []}));
+                    slettEnkelt(Filtervalg.ferdigfilterListe, hovedvalg);
+                }}
+            />
+        );
+    }
+
+    if (filterLabels.length > 0) {
+        filterLabels.push(
+            <FiltreringLabel
+                key="slett-alle"
+                label="Nullstill filtervalg"
+                slettFilter={slettAlle}
+                skalHaKryssIkon={false}
+                dataColor="neutral"
+            />
+        );
+    }
+
     return (
         <VStack gap="space-16" className={className}>
             <FiltreringAlert oversiktType={oversiktType} />
-            <Chips data-testid="filtrering_label-container">
-                {filterLabels}
-                {dato && (
-                    <FiltreringLabel
-                        label={`Siste oppfølging f.o.m. ${dato}`}
-                        slettFilter={() => dispatch(endreOppfolgingFilter({fraDato: undefined, datoFeil: undefined}))}
-                    />
-                )}
-                {hovedvalg && (
-                    <FiltreringLabel
-                        label={`${ferdigfilterListeLabelTekst[hovedvalg]}: ${typenavn.map(type => type.label).join(', ')}`}
-                        slettFilter={() => {
-                            dispatch(endreOppfolgingFilter({typer: []}));
-                            slettEnkelt(Filtervalg.ferdigfilterListe, hovedvalg);
-                        }}
-                    />
-                )}
-                {(filterLabels.length > 0 || dato || hovedvalg) && (
-                    <FiltreringLabel
-                        key="slett-alle"
-                        label="Nullstill filtervalg"
-                        slettFilter={slettAlle}
-                        skalHaKryssIkon={false}
-                        dataColor="neutral"
-                    />
-                )}
-            </Chips>
+            <Chips data-testid="filtrering_label-container">{filterLabels}</Chips>
         </VStack>
     );
 }
