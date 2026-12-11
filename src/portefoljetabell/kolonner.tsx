@@ -101,53 +101,6 @@ const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
 const IKONKOLONNE_BREDDE = {defaultValue: 64};
-const VALGKOLONNE_BREDDE_PX = 50;
-const TABELLKANT_PX = 1;
-const MIN_KOLONNEBREDDE = 40;
-
-/** Fordeler tilgjengelig bredde likt på kolonner uten fast bredde, slik at tabellen aldri blir bredere enn containeren. */
-export function fordelKolonnebredder(
-    kolonner: PortefoljeKolonne[],
-    tilgjengeligBreddePx: number,
-    endredeBredder: Record<string, number>,
-    settBredde: (id: string, bredde: number) => void
-): PortefoljeKolonne[] {
-    if (tilgjengeligBreddePx <= 0) {
-        return kolonner;
-    }
-
-    const fastBreddeFor = (kolonne: PortefoljeKolonne): number | undefined => {
-        return endredeBredder[kolonne.id] ?? kolonne.width?.value ?? kolonne.width?.defaultValue;
-    };
-
-    const rotFontstorrelse = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const tilgjengeligBredde = ((tilgjengeligBreddePx - VALGKOLONNE_BREDDE_PX - TABELLKANT_PX) * 16) / rotFontstorrelse;
-    const fastBredde = kolonner.reduce((sum, kolonne) => sum + (fastBreddeFor(kolonne) ?? 0), 0);
-    const antallFleksible = kolonner.filter(kolonne => fastBreddeFor(kolonne) === undefined).length;
-    const fleksibelBredde =
-        antallFleksible > 0 ? Math.max(0, Math.floor((tilgjengeligBredde - fastBredde) / antallFleksible)) : 0;
-
-    return kolonner.map(kolonne => {
-        const fast = fastBreddeFor(kolonne);
-        const erFleksibel = fast === undefined;
-        const andreFleksible = antallFleksible - (erFleksibel ? 1 : 0);
-        const resizeMax = Math.max(
-            MIN_KOLONNEBREDDE,
-            Math.floor(tilgjengeligBredde - (fastBredde - (fast ?? 0)) - andreFleksible * MIN_KOLONNEBREDDE)
-        );
-        return {
-            ...kolonne,
-            width: {
-                ...kolonne.width,
-                defaultValue: undefined,
-                value: Math.min(fast ?? fleksibelBredde, resizeMax),
-                resizeMin: MIN_KOLONNEBREDDE,
-                resizeMax,
-                onChange: (bredde: number) => settBredde(kolonne.id, bredde)
-            }
-        };
-    });
-}
 
 export const huskelappPanelKolonne = (
     apneHuskelapper: string[],

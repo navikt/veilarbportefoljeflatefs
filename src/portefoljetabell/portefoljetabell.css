@@ -2,11 +2,23 @@
     --portefoljetabell-sticky-top: 0;
     display: flex;
     isolation: isolate;
-    max-height: calc(100vh - var(--portefoljetabell-sticky-top) - 2.7rem);
 }
 
 .portefoljetabell .aksel-data-grid {
     container-type: inline-size;
+}
+
+/*Tabellen skal ikke ha egen scrollbar, slik at headeren blir sticky mot siden under toolbaren*/
+.portefoljetabell .aksel-data-table__border-wrapper {
+    overflow: clip;
+}
+
+.portefoljetabell .aksel-data-table__scroll-wrapper {
+    overflow: visible;
+}
+
+.portefoljetabell .aksel-data-table__thead[data-sticky='true'] {
+    top: var(--portefoljetabell-sticky-top);
 }
 
 .portefoljetabell .aksel-data-table {
@@ -42,6 +54,11 @@
     block-size: auto;
     min-block-size: calc(var(--__axc-data-table-density) + 1.5rem);
     padding-block: var(--ax-space-4);
+}
+
+/*Med layout=fixed legger datagrid på en tom kolonne for å alltid ha samme bredde på tabellen. Skjules her */
+.portefoljetabell .aksel-data-table__filler-cell {
+    display: none;
 }
 
 /*Fjerner default datagrid kolonne for å utvide rader med huskelapp, vi har erstatta med en egen en*/

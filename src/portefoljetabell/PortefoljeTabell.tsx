@@ -17,7 +17,8 @@ import {getFeilmeldingForReducer} from '../innholdslaster/get-feilmelding-for-re
 import {loggVisningAvAlert} from '../umami/logg-visning-av-alert';
 import {BrukerModell} from '../typer/bruker-modell';
 import {useElementBredde} from '../hooks/use-element-bredde';
-import {fordelKolonnebredder, huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
+import {huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
+import {fordelKolonnebredder} from './fordel-kolonnebredder';
 import {useKolonner} from './use-kolonner';
 import './portefoljetabell.css';
 
@@ -103,7 +104,7 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
                 erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner,
                 tabellbredde,
                 endredeBredder,
-                (id, bredde) => setEndredeBredder(forrige => ({...forrige, [id]: bredde}))
+                setEndredeBredder
             ),
         [kolonner, erMinOversikt, apneHuskelapper, enhetId, tabellbredde, endredeBredder]
     );
