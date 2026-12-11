@@ -654,7 +654,7 @@ GRID
     font-size: 0.875rem;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1250px) {
     .veilarbportefoljeflatefs .oversikt-sideinnhold .oversikt__container {
         grid-column-start: 1;
     }

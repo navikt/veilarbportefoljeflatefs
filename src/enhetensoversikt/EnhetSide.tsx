@@ -194,8 +194,8 @@ export function EnhetSide() {
                                     className={classNames(
                                         'tabellinfo',
                                         ((scrolling && isSidebarHidden) ||
-                                            (scrolling && windowWidth < 1200) ||
-                                            (!isSidebarHidden && windowWidth < 1200)) &&
+                                            (scrolling && windowWidth < 1250) ||
+                                            (!isSidebarHidden && windowWidth < 1250)) &&
                                             'tabellinfo__hidden'
                                     )}
                                 >
