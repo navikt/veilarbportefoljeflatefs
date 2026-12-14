@@ -1,4 +1,4 @@
-name: Update poao-frontend in prod
+name: Update poao-frontend
 
 on:
   schedule:
@@ -7,15 +7,19 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: update-poao-frontend-prod
-  cancel-in-progress: false
-
 jobs:
   update:
+    name: Update poao-frontend in ${{ matrix.stage }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [dev, prod]
+    concurrency:
+      group: update-poao-frontend-${{ matrix.stage }}
+      cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: write
@@ -23,6 +27,7 @@ jobs:
       - name: Update release pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGET_STAGE: ${{ matrix.stage }}
         run: |
           python3 - <<'PY'
           import base64
@@ -35,11 +40,13 @@ jobs:
           repository = os.environ["GITHUB_REPOSITORY"]
           repo = f"repos/{repository}"
           source = "navikt/poao-frontend"
-          branch = "chore/update-poao-frontend-prod"
+          stage = os.environ["TARGET_STAGE"]
+          unchanged_environment = {"dev": "Produksjon", "prod": "Dev"}[stage]
+          branch = f"chore/update-poao-frontend-{stage}"
           ref = f"refs/heads/{branch}"
-          target = ".nais/obo-nais-prod.yaml"
+          target = f".nais/obo-nais-{stage}.yaml"
           bot = "github-actions[bot]"
-          marker = "<!-- update-poao-frontend-prod -->"
+          marker = f"<!-- update-poao-frontend-{stage} -->"
           tag_pattern = r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}_[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}"
           image = "europe-north1-docker.pkg.dev/nais-management-233d/poao/poao-frontend"
           image_pattern = re.compile(
@@ -85,7 +92,7 @@ jobs:
           base_text, base_image = manifest(base_sha)
           current_tag = base_image["tag"]
           if current_tag == tag:
-              summary(f"Prod already uses `{tag}`. No new pull request.")
+              summary(f"{stage.capitalize()} already uses `{tag}`. No new pull request.")
               raise SystemExit(0)
 
           query = urlencode({"state": "open", "head": f"{repository.split('/')[0]}:{branch}"})
@@ -106,7 +113,7 @@ jobs:
               raise SystemExit("The update branch changed while reading the pull request. Retry.")
 
           desired = replace_tag(base_text, base_image, tag)
-          title = f"Oppdater poao-frontend i prod til {tag}"
+          title = f"Oppdater poao-frontend i {stage} til {tag}"
           if head_sha is None:
               api(f"{repo}/git/refs", "POST", {"ref": ref, "sha": base_sha})
               head_sha = base_sha
@@ -151,9 +158,9 @@ jobs:
 
           body = (
               f"{marker}\n"
-              f"Foreslår å oppdatere prod fra `{current_tag}` til "
+              f"Foreslår å oppdatere {stage} fra `{current_tag}` til "
               f"[`{tag}`](https://github.com/{source}/releases/tag/{tag}). "
-              "Dev er uendret."
+              f"{unchanged_environment} er uendret."
           )
           if pr is None:
               pr = api(f"{repo}/pulls", "POST", {
@@ -161,5 +168,5 @@ jobs:
               })
           elif pr["title"] != title or pr["body"] != body:
               api(f"{repo}/pulls/{pr['number']}", "PATCH", {"title": title, "body": body})
-          summary(f"Prod: `{current_tag}` to `{tag}`. [Pull request]({pr['html_url']})")
+          summary(f"{stage.capitalize()}: `{current_tag}` to `{tag}`. [Pull request]({pr['html_url']})")
           PY
