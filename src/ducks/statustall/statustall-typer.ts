@@ -42,5 +42,4 @@ export interface StatustallVeileder extends StatustallInnhold {
  * Obs: Det finst per 2024-11-07 to variantar an namna på nøklane for enhet ulike stadar i koden ("medBrukerinnsyn" og "statustallMedBrukerinnsyn"). */
 export interface StatustallEnhet {
     medBrukerinnsyn: StatustallInnhold;
-    utenBrukerinnsyn: StatustallInnhold;
 }

@@ -1,4 +1,5 @@
-import {http, HttpResponse, RequestHandler} from 'msw';
+import type {RequestHandler} from 'msw';
+import {http, HttpResponse} from 'msw/http';
 import {endringsloggListe} from '../data/endringslogg';
 
 export const poaoEndringsloggHandlers: RequestHandler[] = [

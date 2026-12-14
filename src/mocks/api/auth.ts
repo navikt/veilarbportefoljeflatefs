@@ -1,4 +1,6 @@
-import {delay, http, HttpResponse, RequestHandler} from 'msw';
+import type {RequestHandler} from 'msw';
+import {http, HttpResponse} from 'msw/http';
+import {delay} from 'msw/utils/delay';
 import getSessionData, {DEFAULT_SESSION_LIFETIME_IN_SECONDS, defaultSessionDataMockConfig} from '../data/session';
 import {SessionMeta} from '../../middleware/api';
 import {DEFAULT_DELAY_MILLISECONDS} from '../constants';

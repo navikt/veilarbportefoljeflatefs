@@ -89,7 +89,7 @@ export function MinoversiktSide() {
 
     useEffect(() => {
         function onScroll() {
-            let currentPosition = window.pageYOffset;
+            const currentPosition = window.pageYOffset;
             if (currentPosition > 220) {
                 setScrolling(true);
             } else {
@@ -127,7 +127,7 @@ export function MinoversiktSide() {
                         filtervalg={filtervalg}
                         oversiktType={oversiktType}
                         enhettiltak={tiltak}
-                        statustall={{medBrukerinnsyn: statustall, utenBrukerinnsyn: null}}
+                        statustall={statustall}
                     />
                     <div className="sokefelt-knapp__container">
                         <FiltreringNavnellerfnr filtervalg={filtervalg} endreFiltervalg={doEndreFiltervalg} />

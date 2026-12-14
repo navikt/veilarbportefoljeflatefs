@@ -46,8 +46,8 @@ import {InformationSquareIcon} from '@navikt/aksel-icons';
 
 export function antallFilter(filtervalg) {
     function mapAktivitetFilter(value) {
-        return Object.entries(value)
-            .map(([_, verdi]) => {
+        return Object.values(value)
+            .map(verdi => {
                 if (verdi === AktiviteterValg.NA) return 0;
                 return 1;
             })
@@ -126,7 +126,7 @@ export function EnhetSide() {
 
     useEffect(() => {
         function onScroll() {
-            let currentPosition = window.pageYOffset;
+            const currentPosition = window.pageYOffset;
             if (currentPosition > 220) {
                 setScrolling(true);
             } else {
@@ -160,7 +160,7 @@ export function EnhetSide() {
                         filtervalg={filtervalg}
                         oversiktType={oversiktType}
                         enhettiltak={tiltak}
-                        statustall={statustall}
+                        statustall={statustall.medBrukerinnsyn}
                     />
                     <div className="sokefelt-knapp__container">
                         <FiltreringNavnellerfnr filtervalg={filtervalg} endreFiltervalg={doEndreFiltervalg} />

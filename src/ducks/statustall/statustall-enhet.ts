@@ -41,32 +41,6 @@ export const initalStatusState: StatustallEnhetState = {
             fargekategoriE: 0,
             fargekategoriF: 0,
             fargekategoriIngenKategori: 0
-        },
-        utenBrukerinnsyn: {
-            totalt: 0,
-            ufordelteBrukere: 0,
-            venterPaSvarFraNAV: 0,
-            venterPaSvarFraBruker: 0,
-            moterMedNAVIdag: 0,
-            tiltakshendelser: 0,
-            utgatteVarsel: 0,
-            udelteSamtalereferat: 0,
-            kandidatForUtmelding: 0,
-            cvKanDelesStillingFraNav: 0,
-            utlopteAktiviteter: 0,
-            ikkeIavtaltAktivitet: 0,
-            iavtaltAktivitet: 0,
-            nyeBrukereForVeileder: 0,
-            trengerOppfolgingsvedtak: 0,
-            underVurdering: 0,
-            mineHuskelapper: 0,
-            fargekategoriA: 0,
-            fargekategoriB: 0,
-            fargekategoriC: 0,
-            fargekategoriD: 0,
-            fargekategoriE: 0,
-            fargekategoriF: 0,
-            fargekategoriIngenKategori: 0
         }
     }
 };
@@ -84,8 +58,7 @@ export function statustallEnhetReducer(state: StatustallEnhetState = initalStatu
                 ...state,
                 status: STATUS.ERROR,
                 data: {
-                    medBrukerinnsyn: action.data.statustallMedBrukerinnsyn,
-                    utenBrukerinnsyn: action.data.statustallUtenBrukerinnsyn
+                    medBrukerinnsyn: action.data.statustallMedBrukerinnsyn
                 }
             };
         case OK: {
@@ -93,8 +66,7 @@ export function statustallEnhetReducer(state: StatustallEnhetState = initalStatu
                 ...state,
                 status: STATUS.OK,
                 data: {
-                    medBrukerinnsyn: action.data.statustallMedBrukerinnsyn,
-                    utenBrukerinnsyn: action.data.statustallUtenBrukerinnsyn
+                    medBrukerinnsyn: action.data.statustallMedBrukerinnsyn
                 }
             };
         }

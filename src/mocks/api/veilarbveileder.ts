@@ -1,4 +1,5 @@
-import {http, HttpResponse, RequestHandler} from 'msw';
+import type {RequestHandler} from 'msw';
+import {http, HttpResponse} from 'msw/http';
 import {innloggetVeileder} from '../data/innloggetVeileder';
 import {veilederResponse} from '../data/veiledere';
 import {withAuth} from './auth';

@@ -1,5 +1,5 @@
 import {ChangeEvent} from 'react';
-import {Detail, Label, RadioGroup, ReadMore} from '@navikt/ds-react';
+import {Label, RadioGroup} from '@navikt/ds-react';
 import {endreFiltervalg} from '../../ducks/filtrering';
 import {CHECKBOX_FILTER, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
 import {Filtervalg, FiltervalgModell} from '../../typer/filtervalg-modell';
@@ -27,35 +27,18 @@ import {oppdaterKolonneAlternativer, OversiktType} from '../../ducks/ui/valgte-k
 import {BarInputCheckbox} from '../../components/barinput/barinput-checkbox';
 import {BarInputRadio} from '../../components/barinput/barinput-radio';
 import {tekstAntallBrukere} from '../../utils/tekst-utils';
-import {useFeatureSelector} from '../../hooks/redux/use-feature-selector';
-import {VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING} from '../../konstanter';
 import {FilterStatusMineFargekategorier} from './fargekategori';
 import {StatustallInnhold} from '../../ducks/statustall/statustall-typer';
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
 
-/** Denne typen tek i mot StatustallEnhet og StatustallVeileder på formatet til StatustallEnhet.
- * Dersom vi er i Min oversikt får vi inn StatustallVeileder og utenBrukerinnsyn vil vere `null`.
- * På Enhetens oversikt får vi inn StatustallEnhet og har data for begge nøklar i objektet. */
-export interface StatustallForStatusfane {
-    medBrukerinnsyn: StatustallInnhold;
-    utenBrukerinnsyn: StatustallInnhold | null;
-}
-
 interface FiltreringStatusProps {
     filtervalg: FiltervalgModell;
     oversiktType: OversiktType;
-    statustall: StatustallForStatusfane;
+    statustall: StatustallInnhold;
 }
 
 export function FiltreringStatus({filtervalg, oversiktType, statustall}: FiltreringStatusProps) {
-    const {utenBrukerinnsyn: statustallUtenBrukerinnsyn, medBrukerinnsyn: statustallMedBrukerinnsyn} = statustall;
     const ferdigfilterListe = filtervalg.ferdigfilterListe;
-    const statustallTotalt = statustallMedBrukerinnsyn.totalt + (statustallUtenBrukerinnsyn?.totalt ?? 0);
-    const visBrukereMedAdressebeskyttelseEllerSkjermingStatus =
-        useFeatureSelector()(VIS_MELDING_OM_BRUKERE_MED_ADRESSEBESKYTTELSE_ELLER_SKJERMING) &&
-        oversiktType === OversiktType.enhetensOversikt &&
-        statustallUtenBrukerinnsyn !== null &&
-        (statustallUtenBrukerinnsyn.ufordelteBrukere > 0 || statustallUtenBrukerinnsyn.venterPaSvarFraNAV > 0);
 
     const dispatch = useAppDispatch();
 
@@ -87,27 +70,12 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
 
     return (
         <div className="filtrering-oversikt panel">
-            <Label className="filtrering-oversikt__totalt-antall">{tekstAntallBrukere(statustallTotalt)}</Label>
-            {visBrukereMedAdressebeskyttelseEllerSkjermingStatus && statustallUtenBrukerinnsyn !== null && (
-                <ReadMore header={`Adressebeskyttelse/skjerming (${statustallUtenBrukerinnsyn.totalt})`}>
-                    {statustallUtenBrukerinnsyn.ufordelteBrukere > 0 && (
-                        <Detail>{`Ufordelte brukere (${statustallUtenBrukerinnsyn.ufordelteBrukere})`}</Detail>
-                    )}
-                    {statustallUtenBrukerinnsyn.venterPaSvarFraNAV > 0 && (
-                        <Detail>{`Venter på svar fra Nav (${statustallUtenBrukerinnsyn.venterPaSvarFraNAV})`}</Detail>
-                    )}
-                    <br />
-                    <Detail>
-                        Du må ha spesiell tilgang for å se disse brukerne, og de er ikke regnet med i statustallene
-                        under.
-                    </Detail>
-                </ReadMore>
-            )}
+            <Label className="filtrering-oversikt__totalt-antall">{tekstAntallBrukere(statustall.totalt)}</Label>
             <div className="filter-checkboks-container">
                 {oversiktType === OversiktType.minOversikt ? (
                     <BarInputCheckbox
                         filterNavn="nyeBrukere"
-                        antall={statustallMedBrukerinnsyn.nyeBrukereForVeileder}
+                        antall={statustall.nyeBrukereForVeileder}
                         handleChange={handleCheckboxChange}
                         checked={ferdigfilterListe.includes(NYE_BRUKERE_FOR_VEILEDER)}
                         labelTekst={'Nye brukere'}
@@ -116,7 +84,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                 ) : (
                     <BarInputCheckbox
                         filterNavn="ufordeltebruker"
-                        antall={statustallMedBrukerinnsyn.ufordelteBrukere}
+                        antall={statustall.ufordelteBrukere}
                         handleChange={handleCheckboxChange}
                         checked={ferdigfilterListe.includes(UFORDELTE_BRUKERE)}
                         labelTekst={'Ufordelte brukere'}
@@ -134,13 +102,13 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         filterVerdi={TRENGER_OPPFOLGINGSVEDTAK}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[TRENGER_OPPFOLGINGSVEDTAK]}
-                        statustall={statustallMedBrukerinnsyn.trengerOppfolgingsvedtak}
+                        statustall={statustall.trengerOppfolgingsvedtak}
                     />
                     <BarInputRadio
                         filterVerdi={UNDER_VURDERING}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[UNDER_VURDERING]}
-                        statustall={statustallMedBrukerinnsyn.underVurdering}
+                        statustall={statustall.underVurdering}
                     />
                 </div>
                 <div className="forste-barlabel-i-gruppe">
@@ -148,26 +116,26 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         filterVerdi={VENTER_PA_SVAR_FRA_NAV}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[VENTER_PA_SVAR_FRA_NAV]}
-                        statustall={statustallMedBrukerinnsyn.venterPaSvarFraNAV}
+                        statustall={statustall.venterPaSvarFraNAV}
                     />
                     <BarInputRadio
                         filterVerdi={VENTER_PA_SVAR_FRA_BRUKER}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[VENTER_PA_SVAR_FRA_BRUKER]}
-                        statustall={statustallMedBrukerinnsyn.venterPaSvarFraBruker}
+                        statustall={statustall.venterPaSvarFraBruker}
                     />
                     <BarInputRadio
                         filterVerdi={MOTER_IDAG}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[MOTER_IDAG]}
-                        statustall={statustallMedBrukerinnsyn.moterMedNAVIdag}
+                        statustall={statustall.moterMedNAVIdag}
                         testId="filter_checkboks-container_avtaltMoteMedNav"
                     />
                     <BarInputRadio
                         filterVerdi={TILTAKSHENDELSER}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[TILTAKSHENDELSER]}
-                        statustall={statustallMedBrukerinnsyn.tiltakshendelser}
+                        statustall={statustall.tiltakshendelser}
                     />
                 </div>
                 <div className="forste-barlabel-i-gruppe">
@@ -175,37 +143,37 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         filterVerdi={UTGATTE_VARSEL}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[UTGATTE_VARSEL]}
-                        statustall={statustallMedBrukerinnsyn.utgatteVarsel}
+                        statustall={statustall.utgatteVarsel}
                     />
                     <BarInputRadio
                         filterVerdi={UDELT_SAMTALEREFERAT}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[UDELT_SAMTALEREFERAT]}
-                        statustall={statustallMedBrukerinnsyn.udelteSamtalereferat}
+                        statustall={statustall.udelteSamtalereferat}
                     />
                     <BarInputRadio
                         filterVerdi={CV_KAN_DELES_STILLING_FRA_NAV}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[CV_KAN_DELES_STILLING_FRA_NAV]}
-                        statustall={statustallMedBrukerinnsyn.cvKanDelesStillingFraNav}
+                        statustall={statustall.cvKanDelesStillingFraNav}
                     />
                     <BarInputRadio
                         labelTekst={ferdigfilterListeLabelTekst[UTLOPTE_AKTIVITETER]}
                         handleChange={handleRadioButtonChange}
                         filterVerdi={UTLOPTE_AKTIVITETER}
-                        statustall={statustallMedBrukerinnsyn.utlopteAktiviteter}
+                        statustall={statustall.utlopteAktiviteter}
                     />
                     <BarInputRadio
                         filterVerdi={IKKE_I_AVTALT_AKTIVITET}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[IKKE_I_AVTALT_AKTIVITET]}
-                        statustall={statustallMedBrukerinnsyn.ikkeIavtaltAktivitet}
+                        statustall={statustall.ikkeIavtaltAktivitet}
                     />
                     <BarInputRadio
                         filterVerdi={I_AVTALT_AKTIVITET}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[I_AVTALT_AKTIVITET]}
-                        statustall={statustallMedBrukerinnsyn.iavtaltAktivitet}
+                        statustall={statustall.iavtaltAktivitet}
                         testId="filter_checkboks-container_iavtaltAktivitet"
                     />
                 </div>
@@ -214,7 +182,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                         filterVerdi={KANDIDAT_FOR_UTMELDING}
                         handleChange={handleRadioButtonChange}
                         labelTekst={ferdigfilterListeLabelTekst[KANDIDAT_FOR_UTMELDING]}
-                        statustall={statustallMedBrukerinnsyn.kandidatForUtmelding}
+                        statustall={statustall.kandidatForUtmelding}
                     />
                 </div>
                 <div className="forste-barlabel-i-gruppe">
@@ -223,7 +191,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
                             filterVerdi={MINE_HUSKELAPPER}
                             handleChange={handleRadioButtonChange}
                             labelTekst={ferdigfilterListeLabelTekst[MINE_HUSKELAPPER]}
-                            statustall={statustallMedBrukerinnsyn.mineHuskelapper}
+                            statustall={statustall.mineHuskelapper}
                         />
                     )}
                     <FilterStatusMineFargekategorier oversiktType={oversiktType} />
