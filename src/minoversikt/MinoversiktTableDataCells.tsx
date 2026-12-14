@@ -2,7 +2,7 @@ import {NavnData} from '../components/tabell/dataCells/NavnData';
 import {FnrData} from '../components/tabell/dataCells/FnrData';
 import {BrukerModell} from '../typer/bruker-modell';
 import {FiltervalgModell} from '../typer/filtervalg-modell';
-import {Kolonne} from '../ducks/ui/valgte-kolonner';
+import {Kolonne, OversiktType} from '../ducks/ui/valgte-kolonner';
 import {SisteEndringData} from '../components/tabell/dataCells/SisteEndringData';
 import {FodelandData} from '../components/tabell/dataCells/FodelandData';
 import {StatsborgerskapData} from '../components/tabell/dataCells/StatsborgerskapData';
@@ -103,7 +103,12 @@ export function MinoversiktTableDataCells({bruker, enhetId, filtervalg, valgteKo
 
             <OppfolgingStartetData bruker={bruker} valgteKolonner={valgteKolonner} />
             <TildeltTidspunktData bruker={bruker} valgteKolonner={valgteKolonner} />
-            <SisteOppfolgingData bruker={bruker} valgteKolonner={valgteKolonner} enhetId={enhetId} />
+            <SisteOppfolgingData
+                bruker={bruker}
+                valgteKolonner={valgteKolonner}
+                enhetId={enhetId}
+                oversikt={OversiktType.minOversikt}
+            />
             <NesteMoteData bruker={bruker} valgteKolonner={valgteKolonner} enhetId={enhetId} />
 
             <DagpengerArenaGjenstaendeUkerRettighetData

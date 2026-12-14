@@ -28,6 +28,7 @@ import {
     VENTER_PA_SVAR_FRA_NAV
 } from '../../filtrering/filter-konstanter';
 import {FiltervalgModell} from '../../typer/filtervalg-modell';
+import {stotterSisteOppfolging} from '../../filtrering/filtrering-status/filter-utils';
 import {
     filtrertPaAapFilterArenaMenIkkeBegge,
     filtrertPaBeggeAapFilterArena,
@@ -85,9 +86,9 @@ export function skalViseFargekategoriKolonne(filtervalg: FiltervalgModell, overs
 
 export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: OversiktType): Kolonne[] {
     const positivOppfolging =
-        oversiktType === OversiktType.minOversikt && filtervalg.ferdigfilterListe.includes(HAR_HATT_OPPFOLGING);
+        stotterSisteOppfolging(oversiktType) && filtervalg.ferdigfilterListe.includes(HAR_HATT_OPPFOLGING);
     const negativOppfolging =
-        oversiktType === OversiktType.minOversikt && filtervalg.ferdigfilterListe.includes(HAR_IKKE_HATT_OPPFOLGING);
+        stotterSisteOppfolging(oversiktType) && filtervalg.ferdigfilterListe.includes(HAR_IKKE_HATT_OPPFOLGING);
     const filtrertPaLandgruppeEllerFoedeland = filtervalg.landgruppe.length > 0 || filtervalg.foedeland.length > 0;
 
     const filtrertPaGeografiskBosted =

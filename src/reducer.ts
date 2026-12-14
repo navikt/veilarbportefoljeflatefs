@@ -39,7 +39,6 @@ import {brukerIKontekstReducer, BrukerIKontekstState} from './ducks/bruker-i-kon
 import {huskelappReducer} from './ducks/huskelapp';
 import {fargekategoriReducer} from './ducks/fargekategori';
 import {sisteOppfolgingFilterReducer} from './ducks/siste-oppfolging-filter';
-import {SisteOppfolgingFilter} from './filtrering/filtrering-status/siste-oppfolging-filter-utils';
 
 /**
  * Hjelpefunksjon for å conditionally kjøre reducere på en action
@@ -69,7 +68,7 @@ function named<S, A extends Action>(
 }
 
 export interface AppState {
-    sisteOppfolgingFilter: SisteOppfolgingFilter;
+    sisteOppfolgingFilter: ReturnType<typeof sisteOppfolgingFilterReducer>;
     ui: {
         valgteKolonnerMinOversikt: ValgteKolonnerState;
         valgteKolonnerEnhetensOversikt: ValgteKolonnerState;

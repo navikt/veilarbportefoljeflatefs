@@ -37,6 +37,7 @@ import {useStatustallEnhetSelector} from '../hooks/redux/use-statustall';
 import {StatustallEnhetState} from '../ducks/statustall/statustall-enhet';
 import {StatustallEnhet} from '../ducks/statustall/statustall-typer';
 import {AktiviteterValg} from '../filtrering/filter-konstanter';
+import {erOppfolgingsvalg} from '../filtrering/filtrering-status/filter-utils';
 import '../style.css';
 import './enhetensoversikt.css';
 import './brukerliste.css';
@@ -59,7 +60,9 @@ export function antallFilter(filtervalg) {
             if (value === true) {
                 return 1;
             } else if (Array.isArray(value)) {
-                return value.length;
+                return filter === Filtervalg.ferdigfilterListe
+                    ? value.filter(valg => !erOppfolgingsvalg(valg)).length
+                    : value.length;
             } else if (filter === Filtervalg.aktiviteter) {
                 return mapAktivitetFilter(value);
             } else if (typeof value === 'object') {

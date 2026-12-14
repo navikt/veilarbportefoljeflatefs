@@ -1,7 +1,13 @@
 import {ChangeEvent} from 'react';
 import {Label, RadioGroup} from '@navikt/ds-react';
 import {endreFiltervalg} from '../../ducks/filtrering';
-import {CHECKBOX_FILTER, erOppfolgingsvalg, fjernFerdigfilter, leggTilFerdigFilter} from './filter-utils';
+import {
+    CHECKBOX_FILTER,
+    erOppfolgingsvalg,
+    fjernFerdigfilter,
+    leggTilFerdigFilter,
+    stotterSisteOppfolging
+} from './filter-utils';
 import {Filtervalg, FiltervalgModell} from '../../typer/filtervalg-modell';
 import {pagineringSetup} from '../../ducks/paginering';
 import {
@@ -43,7 +49,7 @@ interface FiltreringStatusProps {
 export function FiltreringStatus({filtervalg, oversiktType, statustall}: FiltreringStatusProps) {
     const ferdigfilterListe = filtervalg.ferdigfilterListe;
     const harFeature = useFeatureSelector();
-    const visSisteOppfolging = harFeature(SISTE_OPPFOLGING) && oversiktType === OversiktType.minOversikt;
+    const visSisteOppfolging = harFeature(SISTE_OPPFOLGING) && stotterSisteOppfolging(oversiktType);
 
     const dispatch = useAppDispatch();
     const valgtOppfolging = ferdigfilterListe.find(erOppfolgingsvalg) ?? '';
@@ -191,6 +197,7 @@ export function FiltreringStatus({filtervalg, oversiktType, statustall}: Filtrer
             {visSisteOppfolging && (
                 <div className="forste-barlabel-i-gruppe">
                     <SisteOppfolgingFilter
+                        oversikt={oversiktType}
                         value={valgtOppfolging}
                         onChange={value =>
                             dispatchFiltreringStatusChanged(leggTilFerdigFilter(ferdigfilterListe, value))

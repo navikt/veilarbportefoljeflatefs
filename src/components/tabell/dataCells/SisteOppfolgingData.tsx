@@ -1,6 +1,7 @@
 import {useSelector} from 'react-redux';
 import {Kolonne} from '../../../ducks/ui/valgte-kolonner';
 import {AppState} from '../../../reducer';
+import {Oppfolgingsoversikt} from '../../../filtrering/filtrering-status/filter-utils';
 import {
     alleOppfolgingstyper,
     hentSisteOppfolging,
@@ -49,8 +50,13 @@ function Oppfolgingsdato({bruker, enhetId, hendelse, type, tomTekst = '–'}: Da
     );
 }
 
-export function SisteOppfolgingData({bruker, valgteKolonner, enhetId}: DataCellMedLenkeProps) {
-    const {typer, fraDato} = useSelector((state: AppState) => state.sisteOppfolgingFilter);
+export function SisteOppfolgingData({
+    bruker,
+    valgteKolonner,
+    enhetId,
+    oversikt
+}: DataCellMedLenkeProps & {oversikt: Oppfolgingsoversikt}) {
+    const {typer, fraDato} = useSelector((state: AppState) => state.sisteOppfolgingFilter[oversikt]);
     const visDato = valgteKolonner.includes(Kolonne.SISTE_OPPFOLGING);
     const visType = valgteKolonner.includes(Kolonne.TYPE_OPPFOLGING);
     if (!visDato && !visType) {

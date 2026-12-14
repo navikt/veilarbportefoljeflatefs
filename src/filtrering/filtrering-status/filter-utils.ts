@@ -1,9 +1,16 @@
 import {Tiltak} from '../../ducks/enhettiltak';
+import {OversiktType} from '../../ducks/ui/valgte-kolonner';
 import {OrNothing} from '../../utils/types/types';
 import {HAR_HATT_OPPFOLGING, HAR_IKKE_HATT_OPPFOLGING, MINE_FARGEKATEGORIER} from '../filter-konstanter';
 
 export const erOppfolgingsvalg = (filter: string) =>
     filter === HAR_HATT_OPPFOLGING || filter === HAR_IKKE_HATT_OPPFOLGING;
+
+export type Oppfolgingsoversikt = OversiktType.minOversikt | OversiktType.enhetensOversikt;
+
+export function stotterSisteOppfolging(oversikt?: OversiktType): oversikt is Oppfolgingsoversikt {
+    return oversikt === OversiktType.minOversikt || oversikt === OversiktType.enhetensOversikt;
+}
 
 export const CHECKBOX_FILTER = [
     'UFORDELTE_BRUKERE',

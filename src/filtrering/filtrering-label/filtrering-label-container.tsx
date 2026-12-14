@@ -20,7 +20,7 @@ import {FiltreringAlert} from './filtrering-alert';
 import {AppState} from '../../reducer';
 import {useFeatureSelector} from '../../hooks/redux/use-feature-selector';
 import {SISTE_OPPFOLGING} from '../../konstanter';
-import {erOppfolgingsvalg} from '../filtrering-status/filter-utils';
+import {erOppfolgingsvalg, stotterSisteOppfolging} from '../filtrering-status/filter-utils';
 import {alleOppfolgingstyper, oppfolgingstyper} from '../filtrering-status/siste-oppfolging-filter-utils';
 import {endreOppfolgingFilter} from '../../ducks/siste-oppfolging-filter';
 import {formaterTilNorskDateString} from '../../utils/dato-utils';
@@ -45,12 +45,9 @@ function FiltreringLabelContainer({
 }: FiltreringLabelContainerProps) {
     const dispatch = useAppDispatch();
     const harFeature = useFeatureSelector();
-    const {fraDato, typer} = useSelector((state: AppState) => state.sisteOppfolgingFilter);
-    const visOppfolging = oversiktType === OversiktType.minOversikt && harFeature(SISTE_OPPFOLGING);
-    const hovedvalg = visOppfolging && filtervalg.ferdigfilterListe.find(erOppfolgingsvalg);
-    const dato = visOppfolging && formaterTilNorskDateString(fraDato);
-    const typenavn = oppfolgingstyper.filter(type =>
-        (typer.length ? typer : alleOppfolgingstyper).includes(type.value)
+    const visOppfolging = harFeature(SISTE_OPPFOLGING) && stotterSisteOppfolging(oversiktType);
+    const oppfolging = useSelector((state: AppState) =>
+        visOppfolging ? state.sisteOppfolgingFilter[oversiktType] : undefined
     );
 
     useEffect(() => {
@@ -71,27 +68,40 @@ function FiltreringLabelContainer({
         })
         .reduce((acc, l) => [...acc, ...l], []);
 
-    if (dato) {
-        filterLabels.push(
-            <FiltreringLabel
-                key="oppfolging-fra-dato"
-                label={`Siste oppfølging f.o.m. ${dato}`}
-                slettFilter={() => dispatch(endreOppfolgingFilter({fraDato: undefined, datoFeil: undefined}))}
-            />
-        );
-    }
+    if (visOppfolging && oppfolging) {
+        const dato = formaterTilNorskDateString(oppfolging.fraDato);
+        const hovedvalg = filtervalg.ferdigfilterListe.find(erOppfolgingsvalg);
+        if (dato) {
+            filterLabels.push(
+                <FiltreringLabel
+                    key="oppfolging-fra-dato"
+                    label={`Siste oppfølging f.o.m. ${dato}`}
+                    slettFilter={() =>
+                        dispatch(
+                            endreOppfolgingFilter({
+                                oversikt: oversiktType,
+                                endring: {fraDato: undefined, datoFeil: undefined}
+                            })
+                        )
+                    }
+                />
+            );
+        }
 
-    if (hovedvalg) {
-        filterLabels.push(
-            <FiltreringLabel
-                key="oppfolging-hovedvalg"
-                label={`${ferdigfilterListeLabelTekst[hovedvalg]}: ${typenavn.map(type => type.label).join(', ')}`}
-                slettFilter={() => {
-                    dispatch(endreOppfolgingFilter({typer: []}));
-                    slettEnkelt(Filtervalg.ferdigfilterListe, hovedvalg);
-                }}
-            />
-        );
+        if (hovedvalg) {
+            const typer = oppfolging.typer.length ? oppfolging.typer : alleOppfolgingstyper;
+            const typenavn = oppfolgingstyper.filter(type => typer.includes(type.value)).map(type => type.label);
+            filterLabels.push(
+                <FiltreringLabel
+                    key="oppfolging-hovedvalg"
+                    label={`${ferdigfilterListeLabelTekst[hovedvalg]}: ${typenavn.join(', ')}`}
+                    slettFilter={() => {
+                        dispatch(endreOppfolgingFilter({oversikt: oversiktType, endring: {typer: []}}));
+                        slettEnkelt(Filtervalg.ferdigfilterListe, hovedvalg);
+                    }}
+                />
+            );
+        }
     }
 
     if (filterLabels.length > 0) {

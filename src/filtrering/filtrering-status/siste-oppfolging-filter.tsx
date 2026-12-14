@@ -1,6 +1,7 @@
 import {useEffect, useEffectEvent} from 'react';
 import {useSelector} from 'react-redux';
 import {
+    Box,
     Button,
     Checkbox,
     CheckboxGroup,
@@ -19,6 +20,7 @@ import {AppState} from '../../reducer';
 import {useAppDispatch} from '../../hooks/redux/use-app-dispatch';
 import {endreOppfolgingFilter, nullstillOppfolgingFilter} from '../../ducks/siste-oppfolging-filter';
 import {HAR_HATT_OPPFOLGING, HAR_IKKE_HATT_OPPFOLGING} from '../filter-konstanter';
+import {Oppfolgingsoversikt} from './filter-utils';
 import {
     alleOppfolgingstyper,
     fraDatoForPeriode,
@@ -30,17 +32,18 @@ import {
 } from './siste-oppfolging-filter-utils';
 
 interface Props {
+    oversikt: Oppfolgingsoversikt;
     value: string;
     onChange: (value: string) => void;
     onReset: () => void;
 }
 
-export function SisteOppfolgingFilter({value, onChange, onReset}: Props) {
-    const filter = useSelector((state: AppState) => state.sisteOppfolgingFilter);
+export function SisteOppfolgingFilter({oversikt, value, onChange, onReset}: Props) {
+    const filter = useSelector((state: AppState) => state.sisteOppfolgingFilter[oversikt]);
     const dispatch = useAppDispatch();
     const idag = dayjs().startOf('day').toDate();
     const endre = (endring: Partial<Filter>) => {
-        dispatch(endreOppfolgingFilter(endring));
+        dispatch(endreOppfolgingFilter({oversikt, endring}));
     };
     const {datepickerProps, inputProps, setSelected} = useDatepicker({
         defaultSelected: filter.fraDato ? dayjs(filter.fraDato).toDate() : undefined,
@@ -72,24 +75,26 @@ export function SisteOppfolgingFilter({value, onChange, onReset}: Props) {
     const periode = filter.datoFeil ? 'egendefinert' : periodeForFraDato(filter.fraDato, idag);
     const erTomt = !value && !filter.fraDato && !filter.datoFeil;
     const typer = (
-        <CheckboxGroup
-            legend="Oppfølgingstyper"
-            hideLegend
-            size="small"
-            value={filter.typer.length ? filter.typer : alleOppfolgingstyper}
-            onChange={(valgte: Oppfolgingstype[]) => {
-                endre({typer: valgte});
-                if (!valgte.length) {
-                    onReset();
-                }
-            }}
-        >
-            {oppfolgingstyper.map(type => (
-                <Checkbox key={type.value} value={type.value}>
-                    {type.label}
-                </Checkbox>
-            ))}
-        </CheckboxGroup>
+        <Box paddingInline="space-24 space-0">
+            <CheckboxGroup
+                legend="Oppfølgingstyper"
+                hideLegend
+                size="small"
+                value={filter.typer.length ? filter.typer : alleOppfolgingstyper}
+                onChange={(valgte: Oppfolgingstype[]) => {
+                    endre({typer: valgte});
+                    if (!valgte.length) {
+                        onReset();
+                    }
+                }}
+            >
+                {oppfolgingstyper.map(type => (
+                    <Checkbox key={type.value} value={type.value}>
+                        {type.label}
+                    </Checkbox>
+                ))}
+            </CheckboxGroup>
+        </Box>
     );
 
     return (
@@ -162,6 +167,7 @@ export function SisteOppfolgingFilter({value, onChange, onReset}: Props) {
                 <Radio value={HAR_HATT_OPPFOLGING}>Siste oppfølging</Radio>
                 {value === HAR_HATT_OPPFOLGING && typer}
                 <Radio value={HAR_IKKE_HATT_OPPFOLGING}>Har ikke hatt oppfølging</Radio>
+                {value === HAR_IKKE_HATT_OPPFOLGING && typer}
             </RadioGroup>
             <div>
                 <Button
@@ -170,7 +176,7 @@ export function SisteOppfolgingFilter({value, onChange, onReset}: Props) {
                     disabled={erTomt}
                     onClick={() => {
                         setSelected(undefined);
-                        dispatch(nullstillOppfolgingFilter());
+                        dispatch(nullstillOppfolgingFilter(oversikt));
                         onReset();
                     }}
                 >

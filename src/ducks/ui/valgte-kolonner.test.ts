@@ -18,7 +18,9 @@ describe('oppfølgingskolonner', () => {
         [OversiktType.minOversikt, [], []],
         [OversiktType.minOversikt, [HAR_HATT_OPPFOLGING], oppfolgingskolonner],
         [OversiktType.minOversikt, [HAR_IKKE_HATT_OPPFOLGING], [Kolonne.NESTE_MOTE]],
-        [OversiktType.enhetensOversikt, [HAR_HATT_OPPFOLGING], []],
+        [OversiktType.enhetensOversikt, [], []],
+        [OversiktType.enhetensOversikt, [HAR_HATT_OPPFOLGING], oppfolgingskolonner],
+        [OversiktType.enhetensOversikt, [HAR_IKKE_HATT_OPPFOLGING], [Kolonne.NESTE_MOTE]],
         [OversiktType.veilederOversikt, [HAR_HATT_OPPFOLGING], []]
     ])('viser riktige kolonner i %s med hovedvalg %j', (oversikt, ferdigfilterListe, forventet) => {
         const kolonner = getMuligeKolonner({...filtervalg, ferdigfilterListe}, oversikt);
