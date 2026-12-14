@@ -84,6 +84,9 @@ jobs:
           base_sha = api(f"{repo}/git/ref/heads/main")["object"]["sha"]
           base_text, base_image = manifest(base_sha)
           current_tag = base_image["tag"]
+          if current_tag == tag:
+              summary(f"Dev already uses `{tag}`. No new pull request.")
+              raise SystemExit(0)
 
           query = urlencode({"state": "open", "head": f"{repository.split('/')[0]}:{branch}"})
           prs = api(f"{repo}/pulls?{query}")
@@ -96,11 +99,6 @@ jobs:
           ):
               raise SystemExit(f"Unexpected pull request from {branch}.")
           pr = prs[0] if prs else None
-          if current_tag == tag:
-              if pr:
-                  api(f"{repo}/pulls/{pr['number']}", "PATCH", {"state": "closed"})
-              summary(f"Dev already uses `{tag}`. No new pull request.")
-              raise SystemExit(0)
 
           refs = api(f"{repo}/git/matching-refs/heads/{branch}")
           head_sha = next((item["object"]["sha"] for item in refs if item["ref"] == ref), None)
@@ -153,13 +151,13 @@ jobs:
 
           body = (
               f"{marker}\n"
-              f"Oppdaterer dev fra `{current_tag}` til "
+              f"Foreslår å oppdatere dev fra `{current_tag}` til "
               f"[`{tag}`](https://github.com/{source}/releases/tag/{tag}). "
-              "Merge av PR-en starter vanlig deploy til dev. Produksjon er uendret."
+              "Produksjon er uendret."
           )
           if pr is None:
               pr = api(f"{repo}/pulls", "POST", {
-                  "base": "main", "head": branch, "title": title, "body": body,
+                  "base": "main", "head": branch, "title": title, "body": body, "draft": True,
               })
           elif pr["title"] != title or pr["body"] != body:
               api(f"{repo}/pulls/{pr['number']}", "PATCH", {"title": title, "body": body})
