@@ -11,8 +11,8 @@ export const AapArenaVedtaksperiodeHeader = ({
 }: HeaderCellProps) => (
     <SorteringHeader
         skalVises={valgteKolonner.includes(Kolonne.YTELSE_ARENA_VEDTAKSPERIODE_AAP)}
-        sortering={Sorteringsfelt.UTLOPSDATO_AAP_OG_TILTAKSPENGER_ARENA}
-        erValgt={gjeldendeSorteringsfelt === Sorteringsfelt.UTLOPSDATO_AAP_OG_TILTAKSPENGER_ARENA}
+        sortering={Sorteringsfelt.UTLOPSDATO_AAP_ARENA}
+        erValgt={gjeldendeSorteringsfelt === Sorteringsfelt.UTLOPSDATO_AAP_ARENA}
         rekkefolge={rekkefolge}
         onClick={onClick}
         tekst="Gjenstående uker vedtak AAP (Arena)"

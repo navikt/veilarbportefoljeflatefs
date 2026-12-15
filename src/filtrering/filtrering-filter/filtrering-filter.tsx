@@ -21,7 +21,6 @@ import {
     stillingFraNavFilter,
     sykmeldtFilter,
     tiltakspengerFilter,
-    tiltakspengerFilterArena,
     uforetrygdFilter,
     ungdomsprogramytelseFilter,
     utdanning,
@@ -445,10 +444,6 @@ export function FiltreringFilter({filtervalg, endreFiltervalg, enhettiltak, over
                                 {
                                     form: Filtervalg.ytelseTiltakspenger,
                                     checkboxValg: tiltakspengerFilter
-                                },
-                                {
-                                    form: Filtervalg.ytelseTiltakspengerArena,
-                                    checkboxValg: tiltakspengerFilterArena
                                 }
                             ]}
                             filtervalg={filtervalg}

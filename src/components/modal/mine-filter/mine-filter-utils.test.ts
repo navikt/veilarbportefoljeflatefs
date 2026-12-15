@@ -78,7 +78,6 @@ describe('Mine filter utils', () => {
                 veilederNavnQuery: '',
                 ytelseAapArena: [],
                 ytelseAapKelvin: [],
-                ytelseTiltakspengerArena: [],
                 ytelseTiltakspenger: [],
                 ytelseDagpengerArena: [],
                 ytelseDagpenger: [],

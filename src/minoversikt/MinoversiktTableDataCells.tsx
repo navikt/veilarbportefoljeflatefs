@@ -53,7 +53,6 @@ import {AapArenaYtelsestypeData} from '../components/tabell/dataCells/AapArenaYt
 import {AapArenaVurderingsfristData} from '../components/tabell/dataCells/AapArenaVurderingsfristData';
 import {AapArenaVedtaksperiodeData} from '../components/tabell/dataCells/AapArenaVedtaksperiodeData';
 import {AapArenaRettighetsperiodeData} from '../components/tabell/dataCells/AapArenaRettighetsperiodeData';
-import {TiltakspengerArenaGjenstaendeUkerVedtakData} from '../components/tabell/dataCells/TiltakspengerArenaGjenstaendeUkerVedtakData';
 import {DagpengerArenaGjenstaendeUkerRettighetData} from '../components/tabell/dataCells/DagpengerArenaGjenstaendeUkerRettighetData';
 import {TiltakspengerVedtakTilOgMedDatoData} from '../components/tabell/dataCells/TiltakspengerVedtakTilOgMedDatoData';
 import {TiltakspengerRettighetData} from '../components/tabell/dataCells/TiltakspengerRettighetData';
@@ -108,8 +107,6 @@ export function MinoversiktTableDataCells({bruker, enhetId, filtervalg, valgteKo
                 valgteKolonner={valgteKolonner}
                 filtervalg={filtervalg}
             />
-
-            <TiltakspengerArenaGjenstaendeUkerVedtakData bruker={bruker} valgteKolonner={valgteKolonner} />
 
             <AapArenaYtelsestypeData bruker={bruker} valgteKolonner={valgteKolonner} />
             <AapArenaVurderingsfristData bruker={bruker} valgteKolonner={valgteKolonner} />
