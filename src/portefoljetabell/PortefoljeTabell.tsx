@@ -1,5 +1,6 @@
 import {CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {useSelector} from 'react-redux';
+import {Alert, BodyShort, Loader} from '@navikt/ds-react';
 import {DataGrid} from '@navikt/ds-react/PREVIEW/DataGrid';
 import {HuskelappPanelvisning} from '../minoversikt/huskelapp/panelvisning/HuskelappPanelvisning';
 import {OversiktType} from '../ducks/ui/valgte-kolonner';
@@ -132,7 +133,18 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
                     ref={tabellRef}
                     layout="fixed"
                     selectionTrigger="control"
-                    loadingContent={brukere.length > 0 ? {variant: 'overlay'} : {variant: 'skeleton', rows: 10}}
+                    emptyContent={
+                        feilmelding ? (
+                            <Alert variant="error" size="small">
+                                <BodyShort size="small">{feilmelding}</BodyShort>
+                            </Alert>
+                        ) : undefined
+                    }
+                    loadingContent={
+                        brukere.length > 0
+                            ? {variant: 'content', content: <Loader size="2xlarge" />}
+                            : {variant: 'skeleton', rows: 10}
+                    }
                     sorting={{
                         sortOrder: tilDataGridSortering(kolonner, sorteringsfelt, sorteringsrekkefolge),
                         onSortOrderChange: (_, {columnId}) =>

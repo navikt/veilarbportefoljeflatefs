@@ -80,6 +80,13 @@
     box-shadow: inset 0 1px 0 0 var(--ax-border-neutral-subtle);
 }
 
+.portefoljetabell .aksel-data-table__loading-state,
+.portefoljetabell .aksel-data-table__empty-state {
+    text-align: start;
+    place-content: start;
+    justify-items: start;
+}
+
 .portefoljetabell .aksel-data-table__tbody th {
     font-weight: normal;
 }
