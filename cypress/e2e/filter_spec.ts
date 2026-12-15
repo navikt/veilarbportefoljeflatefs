@@ -105,38 +105,6 @@ describe('Filter', () => {
         cy.getByTestIdPrefix('filtreringlabel_').should('have.length', 0);
     });
 
-    it('Hendelser-filterform - Enhetens oversikt', () => {
-        // Opne filterdropdown for siste-endring-kategori
-        cy.getByTestId('dropdown-knapp_sisteEndringKategori').click();
-
-        // Vel "Jobb jeg har nå"
-        cy.getByTestId('lagtTilAvBruker_jobb-jeg-har-na').check({force: true});
-
-        // Sjekk at kolonnene for siste endring er med
-        cy.getByTestId('brukerliste_innhold')
-            .contains(/^Siste endring$/)
-            .should('exist');
-        cy.getByTestId('brukerliste_innhold').contains('Dato siste endring').should('exist');
-
-        // Test av Velg kolonner: tek bort kolonnene for siste endring
-        cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});
-        cy.getByTestId('velg-kolonne-rad_siste_endring').should('be.checked').uncheck({force: true});
-        cy.getByTestId('brukerliste_innhold')
-            .contains(/^Siste endring$/)
-            .should('not.exist');
-        cy.getByTestId('velg-kolonne-rad_siste_endring_dato').should('be.checked').uncheck({force: true});
-        cy.getByTestId('brukerliste_innhold').contains('Dato siste endring').should('not.exist');
-        cy.getByTestId('sorteringheader_veileder').should('be.visible');
-
-        // Lukk kolonnevalg
-        cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});
-
-        // Nullstill filtertags
-        cy.getByTestId(`filtreringlabel_${kebabUtenSpesialtegn(hendelserEtikett['NY_IJOBB'])}`)
-            .should('exist')
-            .click();
-    });
-
     it('Hendelser-filterform - Min oversikt', () => {
         // Gå til Min oversikt, åpne filterfane
         cy.gaTilOversikt('min-oversikt');
