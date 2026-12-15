@@ -75,6 +75,11 @@
     left: 50px !important;
 }
 
+/*Fjerner kolonneskillet til venstre for huskelapp-kolonna (siste kolonne før den skjulte filler-cella)*/
+.portefoljetabell--huskelapp .aksel-data-table__tr > .aksel-data-table__cell:has(+ .aksel-data-table__filler-cell) {
+    box-shadow: inset 0 1px 0 0 var(--ax-border-neutral-subtle);
+}
+
 .portefoljetabell .aksel-data-table__tbody th {
     font-weight: normal;
 }
