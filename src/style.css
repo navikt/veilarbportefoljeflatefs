@@ -513,6 +513,10 @@ GRID
     background-color: var(--ax-bg-neutral-moderate);
 }
 
+.toolbar-container.toolbar-container--aksel-tabell::before {
+    display: none;
+}
+
 .toolbar-container .tabellinfo {
     display: grid;
     grid-row: 1;
@@ -650,7 +654,7 @@ GRID
     font-size: 0.875rem;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1250px) {
     .veilarbportefoljeflatefs .oversikt-sideinnhold .oversikt__container {
         grid-column-start: 1;
     }

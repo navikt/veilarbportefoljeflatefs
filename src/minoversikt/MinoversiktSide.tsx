@@ -45,6 +45,10 @@ import '../style.css';
 import './minoversikt.css';
 import '../components/tabell/tabell-overskrift.css';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
+import {useFeatureSelector} from '../hooks/redux/use-feature-selector';
+import {AKSEL_TABELL} from '../konstanter';
+import {useElementHoyde} from '../hooks/use-element-hoyde';
+import {PortefoljeTabell} from '../portefoljetabell/PortefoljeTabell';
 
 const oversiktType = OversiktType.minOversikt;
 const id = 'min-oversikt';
@@ -57,6 +61,8 @@ export function MinoversiktSide() {
     const statustallFetchStatus: StatustallVeilederState = useFetchStatustallForVeileder(gjeldendeVeilederId);
     const statustall: StatustallVeileder = useStatustallVeilederSelector();
     const dispatch = useAppDispatch();
+    const brukAkselTabell = useFeatureSelector()(AKSEL_TABELL);
+    const [toolbarRef, toolbarHoyde] = useElementHoyde<HTMLDivElement>();
 
     useEffect(() => {
         document.title = 'Min oversikt';
@@ -141,14 +147,19 @@ export function MinoversiktSide() {
                         className="filtreringlabel-container"
                     />
                     <div className="oversikt__container">
-                        <div className="toolbar-container">
+                        <div
+                            ref={toolbarRef}
+                            className={classNames('toolbar-container', {
+                                'toolbar-container--aksel-tabell': brukAkselTabell
+                            })}
+                        >
                             <div
                                 className={classNames(
                                     'tabellinfo',
                                     visesAnnenVeiledersPortefolje && 'tabellinfo__annen-veileder',
                                     ((scrolling && isSidebarHidden) ||
-                                        (scrolling && windowWidth < 1200) ||
-                                        (!isSidebarHidden && windowWidth < 1200)) &&
+                                        (scrolling && windowWidth < 1250) ||
+                                        (!isSidebarHidden && windowWidth < 1250)) &&
                                         'tabellinfo__hidden'
                                 )}
                             >
@@ -184,10 +195,14 @@ export function MinoversiktSide() {
                                 scrolling={scrolling}
                                 isSidebarHidden={isSidebarHidden}
                             />
-                            <MinoversiktTableHeader />
+                            {!brukAkselTabell && <MinoversiktTableHeader />}
                         </div>
 
-                        <MinoversiktTableBody classNameWrapper={antallBrukere > 0 ? 'portefolje__container' : ''} />
+                        {brukAkselTabell ? (
+                            <PortefoljeTabell oversiktType={oversiktType} stickyTop={toolbarHoyde} />
+                        ) : (
+                            <MinoversiktTableBody classNameWrapper={antallBrukere > 0 ? 'portefolje__container' : ''} />
+                        )}
                         <MinOversiktModalController />
                     </div>
                 </MinoversiktSideInnholdswrapper>

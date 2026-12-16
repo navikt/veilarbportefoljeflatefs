@@ -8,15 +8,16 @@
 .veilarbportefoljeflatefs .topp-meny::before {
     content: '';
     position: absolute;
-    top: 0;
-    height: 100%;
-    background: var(--ax-bg-default);
-    box-shadow: 0 2px 4px 0 rgba(183, 177, 169, 0.5);
+    inset: 0;
 
-    /* strekker bakgrunnen helt ut til kantene */
-    width: 100vw;
-    left: 50%;
-    transform: translateX(-50%);
+    /* strekker bakgrunnen og skyggen helt ut til kantene uten å gjøre siden bredere */
+    border-image: linear-gradient(
+            to bottom,
+            var(--ax-bg-default) calc(100% - 6px),
+            rgba(183, 177, 169, 0.5) calc(100% - 6px),
+            transparent
+        )
+        fill 0 / 0 / 0 100vmax 6px;
     z-index: -1; /* legger bakgrunnen bak innholdet */
 }
 

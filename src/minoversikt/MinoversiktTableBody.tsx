@@ -19,7 +19,7 @@ interface Props {
 
 export function MinoversiktTableBody({classNameWrapper}: Props) {
     const forrigeBruker = useBrukerIKontekstSelector();
-    const {brukere, enhetId, filtervalg, valgteKolonner} = usePortefoljeSelector(OversiktType.minOversikt);
+    const {brukerModell, enhetId, filtervalg, valgteKolonner} = usePortefoljeSelector(OversiktType.minOversikt);
     const portefolje = useSelector((state: AppState) => state.portefolje);
     const dispatch = useAppDispatch();
     const settMarkert = (fnr, markert) => dispatch(settBrukerSomMarkert(fnr, markert));
@@ -35,7 +35,7 @@ export function MinoversiktTableBody({classNameWrapper}: Props) {
                 <div className="minoversikt-liste__wrapper">
                     <ul className="brukerliste" data-testid="brukerliste">
                         {enhetId &&
-                            brukere.map(bruker => (
+                            brukerModell.map(bruker => (
                                 <MinoversiktTableRow
                                     key={bruker.fnr || bruker.guid}
                                     bruker={bruker}

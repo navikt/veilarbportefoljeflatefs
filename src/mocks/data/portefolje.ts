@@ -67,7 +67,7 @@ enum AapYtelseData {
 
 const ytelser = [...dagpengerYtelser, AapYtelseData.ORDINAR_AAP, AapYtelseData.UNNTAK_AAP];
 
-const huskelapp: any = {};
+const huskelapp: {fnr?: string} = {};
 
 let i = 123456;
 
@@ -295,7 +295,7 @@ const lagDagpengerData = (): DagpengerData | null => {
 
     return {
         datoStans: randomNumber > 0.3 ? randomDate({past: false}) : null,
-        resterendeDager: rnd(2, 500).toString() + ' dager (per ' + randomDate({past: false}),
+        resterendeDager: rnd(2, 500).toString() + ' dager',
         rettighetstype: tilfeldigRettigheter()
     };
 };
@@ -515,7 +515,7 @@ function lagBrukerMedUngdomsprogramytelse(
 }
 
 const erSkjermet = () => {
-    let randomArray = new Int8Array(1);
+    const randomArray = new Int8Array(1);
     window.crypto.getRandomValues(randomArray);
 
     return randomArray[0] % 5 === 0;
@@ -545,7 +545,7 @@ const hentLand = () => {
 const hentBostedKommune = () => {
     const spraakListe = ['0301', '1103'];
 
-    let x = Math.floor(Math.random() * 100);
+    const x = Math.floor(Math.random() * 100);
 
     if (x % 3 === 0) {
         return spraakListe[Math.floor(Math.random() * spraakListe.length)];
@@ -556,7 +556,7 @@ const hentBostedKommune = () => {
 const hentBostedBydel = () => {
     const bostedListe = ['030103', '110307'];
 
-    let randomArray = new Int8Array(2);
+    const randomArray = new Int8Array(2);
     window.crypto.getRandomValues(randomArray);
 
     if (randomArray[0] % 3 === 0) {
@@ -610,7 +610,7 @@ const hentBarnUnder18Aar = (): BarnUnder18AarModell[] => {
     const randomArray = new Int8Array(10);
     window.crypto.getRandomValues(randomArray);
 
-    let barnAntall = randomArray[0] % 3;
+    const barnAntall = randomArray[0] % 3;
 
     for (let i = 0; i <= barnAntall; i++) {
         const singleObj: BarnUnder18AarModell = {
@@ -658,12 +658,12 @@ const randomMotevarighet = () => {
     return base * 15; // Møtevarighet i minutt
 };
 
-export function hentHuskelappForBruker(fnr: string, enhetId: string) {
+export function hentHuskelappForBruker(fnr: string) {
     if (huskelapp.fnr === fnr) {
         return huskelapp;
     }
     return {
-        huskelappId: lagOverskrift(),
+        huskelappId: rnd(1, 1000).toString(),
         brukerFnr: fnr,
         kommentar:
             '\n\n\n\n   HEIII   \nasdfølkjasdølfkajsdøflkajsdølfjaksdfølajskdøflajsdølfkjasødlfjaøsldjfølasjdølfjasøjldfjaøldf',

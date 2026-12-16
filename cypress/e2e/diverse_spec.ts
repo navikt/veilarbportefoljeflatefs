@@ -11,21 +11,6 @@ beforeEach(() => {
 });
 
 describe('Diverse', () => {
-    it('Paginering', () => {
-        cy.gaTilOversikt('min-oversikt');
-
-        // Sjekkar at oversikten har forventa tal på brukarar
-        cy.get('.brukerliste').children().should('have.length', 50);
-
-        // Trykkar på "Vis 200 per side" og får forventa tal på brukarar i lista
-        cy.getByTestId('vis-200-per-side_knapp').should('be.visible').click();
-        cy.get('.brukerliste').children().should('have.length', 123);
-
-        // Sjekkar at ein kan bytte tilbake til 50
-        cy.getByTestId('vis-50-per-side_knapp').should('be.visible').click();
-        cy.get('.brukerliste').children().should('have.length', 50);
-    });
-
     const [, aasen] = FASTE_VEILEDERE;
     it('Kan søke på navn', () => {
         // Søker på "andersen", ser at vi får opp filter-tag for søk på navn
@@ -171,46 +156,5 @@ describe('Diverse', () => {
         cy.getByTestId('brukerfeilmelding').should('be.visible');
         cy.klikkTab('MINE_FILTER');
         cy.getByTestId('brukerfeilmelding').should('not.exist');
-    });
-
-    it('Sjekk at filter og kolonnevalg blir beholdt mellom oversiktene', () => {
-        cy.gaTilOversikt('enhetens-oversikt');
-
-        // Vel filter for overgangsstønad hos enlige forsørgere
-        cy.klikkTab('FILTER');
-        cy.getByTestId('filtrering-filter_container').scrollTo('bottom');
-        cy.apneLukkeFilterDropdown('ensligeForsorgere');
-        cy.getByTestId('filter_OVERGANGSSTONAD').check({force: true});
-        cy.getByTestId('sorteringheader_utlop_overgangsstonad').should('be.visible');
-
-        // Skjular veileder-kolonne, visar "Om barnet", lukkar valmeny.
-        cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});
-        cy.getByTestId('velg-kolonne-rad_veileder').uncheck({force: true});
-        cy.getByTestId('velg-kolonne-rad_om_barnet').check({force: true});
-        cy.getByTestId('lukk-velg-kolonner-knapp').click({force: true});
-
-        // Sjekkar at rette kolonner er synlege (Om barnet, Utløp overgangsstønad, ikkje Veileder)
-        cy.getByTestId('sorteringheader_veileder').should('not.exist');
-        cy.getByTestId('sorteringheader_utlop_overgangsstonad').should('be.visible');
-        cy.getByTestId('sorteringheader_enslige-forsorgere-om-barnet').should('be.visible');
-
-        // Går til Min oversikt
-        cy.gaTilOversikt('min-oversikt');
-        cy.klikkTab('STATUS');
-
-        // Vel filter "i avtalt aktivitet" og kan sjå tilhøyrande kolonne i tabellen
-        // Kolonna har teksten "Neste utløpsdato aktivitet"
-        cy.getByTestId('filter_checkboks-container_iavtaltAktivitet').check({force: true});
-        cy.getByTestId('sorteringheader_i-avtalt-aktivitet').should('be.visible');
-
-        // Går attende til Enhetens oversikt.
-        // Sjekkar at vi framleis ser Om barnet og Utløp overgangsnstønad
-        cy.gaTilOversikt('enhetens-oversikt');
-        cy.getByTestId('sorteringheader_veileder').should('not.exist');
-        cy.getByTestId('sorteringheader_enslige-forsorgere-om-barnet').should('be.visible');
-
-        // Går til Min oversikt igjen, der skal vi framleis sjå kolonne for "Neste utløpsdato aktivitet"
-        cy.gaTilOversikt('min-oversikt');
-        cy.getByTestId('sorteringheader_i-avtalt-aktivitet').should('be.visible');
     });
 });

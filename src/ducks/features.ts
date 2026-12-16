@@ -1,6 +1,6 @@
 import {AppState} from '../reducer';
 import {hentFeatures} from '../middleware/api';
-import {DARKMODE, PORTEFOLJE_FEATURES} from '../konstanter';
+import {AKSEL_TABELL, DARKMODE, PORTEFOLJE_FEATURES} from '../konstanter';
 import {erRedigeringAktiv} from '../utils/redigering-registry';
 
 const ADD_FEATURE = 'veilarbportefoljeflatefs/features/ADD_FEATURE';
@@ -10,7 +10,8 @@ export interface FeaturesState {
 }
 
 const initalState: FeaturesState = {
-    [DARKMODE]: false
+    [DARKMODE]: false,
+    [AKSEL_TABELL]: false
 };
 
 // Reducer

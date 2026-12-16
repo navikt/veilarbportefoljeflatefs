@@ -1,7 +1,7 @@
 .huskelapp-panel {
     padding-left: 6rem;
     padding-right: 1rem;
-    padding-bottom: 0.5rem;
+    padding-block: 0.75rem;
 
     display: flex;
     gap: 1rem;

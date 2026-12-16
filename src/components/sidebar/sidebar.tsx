@@ -92,7 +92,7 @@ export const Sidebar = ({filtervalg, enhettiltak, oversiktType, statustall}: Sid
     };
 
     useOutsideClick(sidebarRef, () => {
-        if (windowWidth < 1200 && !isSidebarHidden && document.body.className !== 'navds-modal__document-body') {
+        if (windowWidth < 1250 && !isSidebarHidden && document.body.className !== 'navds-modal__document-body') {
             lukkSidemeny();
         }
     });

@@ -4,10 +4,10 @@ import {AppState} from '../../reducer';
 import {createSelector} from 'reselect';
 import {
     getFiltreringState,
-    skalViseFargekategoriKolonne,
-    selectValgteKolonner
+    selectValgteKolonner,
+    skalViseFargekategoriKolonne
 } from '../../ducks/ui/valgte-kolonner-selectors';
-import {ValgteKolonnerState, OversiktType} from '../../ducks/ui/valgte-kolonner';
+import {OversiktType, ValgteKolonnerState} from '../../ducks/ui/valgte-kolonner';
 import {BrukerModell} from '../../typer/bruker-modell';
 import {FiltervalgModell} from '../../typer/filtervalg-modell';
 import {OrNothing} from '../../utils/types/types';
@@ -67,7 +67,7 @@ interface UsePortefoljeSelector {
     portefolje: PortefoljeState;
     enhetId: OrNothing<string>;
     sorteringsrekkefolge: OrNothing<Sorteringsrekkefolge>;
-    brukere: BrukerModell[];
+    brukerModell: BrukerModell[];
     filtervalg: FiltervalgModell;
     valgteKolonner: ValgteKolonnerState;
     sorteringsfelt: OrNothing<Sorteringsfelt>;
@@ -79,7 +79,7 @@ export function usePortefoljeSelector(valgteKolonnerType: OversiktType): UsePort
     return useMemo(
         () => ({
             ...result,
-            brukere: filtrerBrukerePaValgtFargekategori(result.brukere, result.filtervalg, valgteKolonnerType)
+            brukerModell: filtrerBrukerePaValgtFargekategori(result.brukere, result.filtervalg, valgteKolonnerType)
         }),
         [result, valgteKolonnerType]
     );

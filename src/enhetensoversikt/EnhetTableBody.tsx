@@ -18,7 +18,7 @@ interface Props {
 
 export function EnhetTableBody({classNameWrapper}: Props) {
     const forrigeBruker = useBrukerIKontekstSelector();
-    const {brukere, filtervalg, enhetId, valgteKolonner, portefolje} = usePortefoljeSelector(
+    const {brukerModell, filtervalg, enhetId, valgteKolonner, portefolje} = usePortefoljeSelector(
         OversiktType.enhetensOversikt
     );
     const veiledere = useSelector((state: AppState) => state.veiledere);
@@ -35,7 +35,7 @@ export function EnhetTableBody({classNameWrapper}: Props) {
                 <div className="enhet-tabell">
                     <ul className="brukerliste">
                         {enhetId &&
-                            brukere.map(bruker => (
+                            brukerModell.map(bruker => (
                                 <EnhetTableRow
                                     key={bruker.fnr || bruker.guid}
                                     bruker={bruker}
