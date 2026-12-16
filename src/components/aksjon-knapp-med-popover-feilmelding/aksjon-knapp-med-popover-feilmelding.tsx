@@ -2,7 +2,7 @@ import {MouseEvent, useRef, useState} from 'react';
 import {KnappOgPopover} from '../knapp-og-popover';
 import {useEventListener} from '../../hooks/use-event-listener';
 import {vedKlikkUtenfor} from '../../utils/utils';
-import {BodyShort, Button} from '@navikt/ds-react';
+import {BodyShort, Button, Tooltip} from '@navikt/ds-react';
 import {XMarkOctagonIcon} from '@navikt/aksel-icons';
 
 type AksjonKnappMedPopoverFeilmeldingProps = {
@@ -10,13 +10,15 @@ type AksjonKnappMedPopoverFeilmeldingProps = {
     ctrlklikkAksjon?: (...args) => Promise<void>;
     knappStil?: string;
     knappTekst: string;
+    tooltip?: string;
 };
 
 export const AksjonKnappMedPopoverFeilmelding = ({
     klikkAksjon,
     ctrlklikkAksjon,
     knappTekst,
-    knappStil
+    knappStil,
+    tooltip
 }: AksjonKnappMedPopoverFeilmeldingProps) => {
     const [lasterAksjon, setLasterAksjon] = useState(false);
     const [harFeilAksjon, setHarFeilAksjon] = useState(false);
@@ -56,18 +58,22 @@ export const AksjonKnappMedPopoverFeilmelding = ({
         }
     };
 
+    const knapp = (
+        <Button
+            aria-label={knappTekst}
+            className={knappStil}
+            loading={lasterAksjon}
+            onClick={handterKlikkAksjon}
+            size="xsmall"
+            variant="tertiary"
+        >
+            <BodyShort size="small">{knappTekst}</BodyShort>
+        </Button>
+    );
+
     return (
         <div>
-            <Button
-                aria-label={knappTekst}
-                className={knappStil}
-                loading={lasterAksjon}
-                onClick={handterKlikkAksjon}
-                size="xsmall"
-                variant="tertiary"
-            >
-                <BodyShort size="small">{knappTekst}</BodyShort>
-            </Button>
+            {tooltip ? <Tooltip content={tooltip}>{knapp}</Tooltip> : knapp}
             {harFeilAksjon && (
                 <KnappOgPopover
                     ikon={<XMarkOctagonIcon />}

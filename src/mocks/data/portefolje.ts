@@ -20,6 +20,7 @@ import {
     MeldingerVenterPaSvar,
     MoteMedNavIDag,
     SisteEndringAvBruker,
+    SisteOppfolgingData,
     Statsborgerskap,
     SykmeldtData,
     TiltakshendelseModell,
@@ -66,8 +67,6 @@ enum AapYtelseData {
 }
 
 const ytelser = [...dagpengerYtelser, AapYtelseData.ORDINAR_AAP, AapYtelseData.UNNTAK_AAP];
-
-const huskelapp: any = {};
 
 let i = 123456;
 
@@ -342,6 +341,21 @@ const lagSykmeldtData = (): SykmeldtData | null => {
     };
 };
 
+const lagSisteOppfolgingData = (): SisteOppfolgingData | null => {
+    const lagHendelse = (lagTidspunkt = () => faker.date.recent({days: 180}).toISOString()) =>
+        faker.helpers.maybe(() => ({tidspunkt: lagTidspunkt(), id: crypto.randomUUID()})) ?? null;
+
+    return (
+        faker.helpers.maybe(() => ({
+            sisteMoteGjennomfort: lagHendelse(),
+            motereferat: lagHendelse(),
+            nesteMotePlanlagt: lagHendelse(randomDateInNearFuture),
+            sisteMeldingVeileder: lagHendelse(),
+            sisteMeldingBruker: lagHendelse()
+        })) ?? null
+    );
+};
+
 const lagArbeidssoekerregisteretData = (): ArbeidssoekerregisteretData | null => {
     const harPeriode = Math.random() > 0.3;
 
@@ -485,6 +499,7 @@ function lagBruker(): BrukerModell {
         ytelser: lagYtelser(),
         vedtak14a: lagVedtak14a(),
         sykmeldt: lagSykmeldtData(),
+        sisteOppfolging: lagSisteOppfolgingData(),
         arbeidssoekerregisteret: lagArbeidssoekerregisteretData(),
         fargekategori: lagFargekategori(),
         fargekategoriEnhetId: '1234',
@@ -515,7 +530,7 @@ function lagBrukerMedUngdomsprogramytelse(
 }
 
 const erSkjermet = () => {
-    let randomArray = new Int8Array(1);
+    const randomArray = new Int8Array(1);
     window.crypto.getRandomValues(randomArray);
 
     return randomArray[0] % 5 === 0;
@@ -545,7 +560,7 @@ const hentLand = () => {
 const hentBostedKommune = () => {
     const spraakListe = ['0301', '1103'];
 
-    let x = Math.floor(Math.random() * 100);
+    const x = Math.floor(Math.random() * 100);
 
     if (x % 3 === 0) {
         return spraakListe[Math.floor(Math.random() * spraakListe.length)];
@@ -556,7 +571,7 @@ const hentBostedKommune = () => {
 const hentBostedBydel = () => {
     const bostedListe = ['030103', '110307'];
 
-    let randomArray = new Int8Array(2);
+    const randomArray = new Int8Array(2);
     window.crypto.getRandomValues(randomArray);
 
     if (randomArray[0] % 3 === 0) {
@@ -610,7 +625,7 @@ const hentBarnUnder18Aar = (): BarnUnder18AarModell[] => {
     const randomArray = new Int8Array(10);
     window.crypto.getRandomValues(randomArray);
 
-    let barnAntall = randomArray[0] % 3;
+    const barnAntall = randomArray[0] % 3;
 
     for (let i = 0; i <= barnAntall; i++) {
         const singleObj: BarnUnder18AarModell = {
@@ -658,10 +673,7 @@ const randomMotevarighet = () => {
     return base * 15; // Møtevarighet i minutt
 };
 
-export function hentHuskelappForBruker(fnr: string, enhetId: string) {
-    if (huskelapp.fnr === fnr) {
-        return huskelapp;
-    }
+export function hentHuskelappForBruker(fnr: string, _enhetId: string) {
     return {
         huskelappId: lagOverskrift(),
         brukerFnr: fnr,

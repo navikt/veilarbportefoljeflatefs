@@ -20,8 +20,8 @@ export function useSyncStateMedUrl() {
     useEffect(() => {
         if (side) {
             const parsed = queryString.parse(window.location.search);
-            parsed.side = side;
-            parsed.sidestorrelse = sidestorrelse;
+            parsed.side = String(side);
+            parsed.sidestorrelse = String(sidestorrelse);
             const stringified = queryString.stringify(parsed);
             navigate({pathname: pathname, search: stringified}, {replace: true});
         }

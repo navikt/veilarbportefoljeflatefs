@@ -2,7 +2,7 @@ import {NavnData} from '../components/tabell/dataCells/NavnData';
 import {FnrData} from '../components/tabell/dataCells/FnrData';
 import {BrukerModell} from '../typer/bruker-modell';
 import {FiltervalgModell} from '../typer/filtervalg-modell';
-import {Kolonne} from '../ducks/ui/valgte-kolonner';
+import {Kolonne, OversiktType} from '../ducks/ui/valgte-kolonner';
 import {SisteEndringData} from '../components/tabell/dataCells/SisteEndringData';
 import {FodelandData} from '../components/tabell/dataCells/FodelandData';
 import {StatsborgerskapData} from '../components/tabell/dataCells/StatsborgerskapData';
@@ -14,6 +14,7 @@ import {TolkebehovData} from '../components/tabell/dataCells/TolkebehovData';
 import {TolkesprakData} from '../components/tabell/dataCells/TolkesprakData';
 import {TolkebehovSistOppdatertData} from '../components/tabell/dataCells/TolkebehovSistOppdatertData';
 import {OppfolgingStartetData} from '../components/tabell/dataCells/OppfolgingStartetData';
+import {NesteMoteData, SisteOppfolgingData} from '../components/tabell/dataCells/SisteOppfolgingData';
 import {VenterPaSvarFraNavData} from '../components/tabell/dataCells/VenterPaSvarFraNavData';
 import {VenterPaSvarFraBrukerData} from '../components/tabell/dataCells/VenterPaSvarFraBrukerData';
 import {FilterhendelseLenkeData} from '../components/tabell/dataCells/FilterhendelseLenkeData';
@@ -101,6 +102,13 @@ export function MinoversiktTableDataCells({bruker, enhetId, filtervalg, valgteKo
 
             <OppfolgingStartetData bruker={bruker} valgteKolonner={valgteKolonner} />
             <TildeltTidspunktData bruker={bruker} valgteKolonner={valgteKolonner} />
+            <SisteOppfolgingData
+                bruker={bruker}
+                valgteKolonner={valgteKolonner}
+                enhetId={enhetId}
+                oversikt={OversiktType.minOversikt}
+            />
+            <NesteMoteData bruker={bruker} valgteKolonner={valgteKolonner} enhetId={enhetId} />
 
             <DagpengerArenaGjenstaendeUkerRettighetData
                 bruker={bruker}

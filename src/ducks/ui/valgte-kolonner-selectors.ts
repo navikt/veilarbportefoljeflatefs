@@ -7,6 +7,8 @@ import {
     ArbeidssokerregisteretFilter,
     CV_KAN_DELES_STILLING_FRA_NAV,
     HAR_14A_VEDTAK,
+    HAR_HATT_OPPFOLGING,
+    HAR_IKKE_HATT_OPPFOLGING,
     I_AVTALT_AKTIVITET,
     KANDIDAT_FOR_UTMELDING,
     MINE_FARGEKATEGORIER,
@@ -25,6 +27,7 @@ import {
     VENTER_PA_SVAR_FRA_NAV
 } from '../../filtrering/filter-konstanter';
 import {FiltervalgModell} from '../../typer/filtervalg-modell';
+import {stotterSisteOppfolging} from '../../filtrering/filtrering-status/filter-utils';
 import {
     filtrertPaAapFilterArenaMenIkkeBegge,
     filtrertPaBeggeAapFilterArena,
@@ -81,6 +84,10 @@ export function skalViseFargekategoriKolonne(filtervalg: FiltervalgModell, overs
 }
 
 export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: OversiktType): Kolonne[] {
+    const positivOppfolging =
+        stotterSisteOppfolging(oversiktType) && filtervalg.ferdigfilterListe.includes(HAR_HATT_OPPFOLGING);
+    const negativOppfolging =
+        stotterSisteOppfolging(oversiktType) && filtervalg.ferdigfilterListe.includes(HAR_IKKE_HATT_OPPFOLGING);
     const filtrertPaLandgruppeEllerFoedeland = filtervalg.landgruppe.length > 0 || filtervalg.foedeland.length > 0;
 
     const filtrertPaGeografiskBosted =
@@ -191,6 +198,9 @@ export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: Ov
      * Rekkefølga til kolonnene i tabellen er styrt av rekkefølgja på deira JSX-element i *-kolonner.tsx og *-listehode.tsx
      * 2024-11-22, Ingrid */
     return ([] as Kolonne[])
+        .concat(addHvis(Kolonne.SISTE_OPPFOLGING, positivOppfolging))
+        .concat(addHvis(Kolonne.TYPE_OPPFOLGING, positivOppfolging))
+        .concat(addHvis(Kolonne.NESTE_MOTE, positivOppfolging || negativOppfolging))
         .concat(addHvis(Kolonne.FODELAND, filtrertPaLandgruppeEllerFoedeland))
         .concat(addHvis(Kolonne.STATSBORGERSKAP, filtrertPaLandgruppeEllerFoedeland))
         .concat(addHvis(Kolonne.STATSBORGERSKAP_GYLDIG_FRA, filtrertPaLandgruppeEllerFoedeland))

@@ -1,4 +1,5 @@
-import {OversiktType} from '../ducks/ui/valgte-kolonner';
+import {Kolonne, OversiktType} from '../ducks/ui/valgte-kolonner';
+import {Header} from '../components/tabell/header';
 import VelgalleCheckboks from '../components/toolbar/velgalle-checkboks';
 import {NavnHeader} from '../components/tabell/headerCells/NavnHeader';
 import {FnrHeader} from '../components/tabell/headerCells/FnrHeader';
@@ -12,6 +13,8 @@ import {GeografiskBostedHeader} from '../components/tabell/headerCells/Geografis
 import {GeografiskBostedDetaljerHeader} from '../components/tabell/headerCells/GeografiskBostedDetaljerHeader';
 import {GeografiskBostedSistOppdatertHeader} from '../components/tabell/headerCells/GeografiskBostedSistOppdatertHeader';
 import {OppfolgingStartetHeader} from '../components/tabell/headerCells/OppfolgingStartetHeader';
+import {SisteOppfolgingHeader} from '../components/tabell/headerCells/SisteOppfolgingHeader';
+import {TypeOppfolgingHeader} from '../components/tabell/headerCells/TypeOppfolgingHeader';
 import {SvarfristCvHeader} from '../components/tabell/headerCells/SvarfristCvHeader';
 import {BarnUnder18AarHeader} from '../components/tabell/headerCells/BarnUnder18AarHeader';
 import {UtdanningOgSituasjonSistEndretHeader} from '../components/tabell/headerCells/UtdanningOgSituasjonSistEndretHeader';
@@ -117,6 +120,11 @@ export function EnhetTableHeader() {
                 <VeilederNavnHeader {...sorteringTilHeaderCell} />
                 <VeilederNavidentHeader {...sorteringTilHeaderCell} />
                 <TildeltTidspunktHeader {...sorteringTilHeaderCell} />
+                <SisteOppfolgingHeader {...sorteringTilHeaderCell} />
+                <TypeOppfolgingHeader {...sorteringTilHeaderCell} />
+                <Header skalVises={valgteKolonner.includes(Kolonne.NESTE_MOTE)} className="col col-xs-2">
+                    Neste møte
+                </Header>
 
                 <DagpengerArenaGjenstaendeUkerRettighetHeader {...sorteringTilHeaderCell} filtervalg={filtervalg} />
 
