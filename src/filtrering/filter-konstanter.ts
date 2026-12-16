@@ -326,14 +326,6 @@ export const aapIKelvinFilter = {
     [AAPFilterKelvin.HAR_AAP_I_KELVIN]: {label: 'AAP (Kelvin)'}
 };
 
-export enum TiltakspengerFilterArena {
-    HAR_TILTAKSPENGER = 'HAR_TILTAKSPENGER'
-}
-
-export const tiltakspengerFilterArena = {
-    [TiltakspengerFilterArena.HAR_TILTAKSPENGER]: {label: 'Tiltakspenger (Arena)'}
-};
-
 export enum TiltakspengerFilter {
     HAR_TILTAKSPENGER = 'HAR_TILTAKSPENGER'
 }
@@ -472,7 +464,6 @@ export const filterKonstanter = {
     hovedmalGjeldendeVedtak14a: hovedmalGjeldendeVedtak14aFiltertagtekst,
     ytelseAapArena: aapIArenaFilter,
     ytelseAapKelvin: aapIKelvinFilter,
-    ytelseTiltakspengerArena: tiltakspengerFilterArena,
     ytelseTiltakspenger: tiltakspengerFilter,
     ytelseDagpengerArena: dagpengerArenaFilter,
     ytelseDagpenger: dagpengerFilter,

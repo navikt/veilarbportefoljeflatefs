@@ -27,9 +27,6 @@ export function useAlternativerConfig(oversiktType: OversiktType) {
         alternativerConfig.set(Kolonne.YTELSE_ARENA_GJENSTAENDE_UKER_RETTIGHET_DAGPENGER, {
             tekstlabel: 'Gjenstående uker rettighet dagpenger (Arena)'
         });
-        alternativerConfig.set(Kolonne.YTELSE_ARENA_GJENSTAENDE_UKER_VEDTAK_TILTAKSPENGER, {
-            tekstlabel: 'Gjenstående uker vedtak tiltakspenger (Arena)'
-        });
         alternativerConfig.set(Kolonne.YTELSE_ARENA_VURDERINGSFRIST_AAP, {
             tekstlabel: 'Frist vurdering rett AAP (Arena)'
         });

@@ -9,7 +9,6 @@ import {
     IngenYtelserFilter,
     SykmeldtFilter,
     TiltakspengerFilter,
-    TiltakspengerFilterArena,
     UforetrygdFilter,
     UngdomsprogramytelseFilter
 } from '../filtrering/filter-konstanter';
@@ -56,7 +55,6 @@ export enum Filtervalg {
     hovedmalGjeldendeVedtak14a = 'hovedmalGjeldendeVedtak14a',
     ytelseAapArena = 'ytelseAapArena',
     ytelseAapKelvin = 'ytelseAapKelvin',
-    ytelseTiltakspengerArena = 'ytelseTiltakspengerArena',
     ytelseTiltakspenger = 'ytelseTiltakspenger',
     ytelseDagpengerArena = 'ytelseDagpengerArena',
     ytelseDagpenger = 'ytelseDagpenger',
@@ -113,7 +111,6 @@ export interface FiltervalgModell {
     [Filtervalg.hovedmalGjeldendeVedtak14a]: Hovedmal[];
     [Filtervalg.ytelseAapArena]: AAPFilterArena[];
     [Filtervalg.ytelseAapKelvin]: AAPFilterKelvin[];
-    [Filtervalg.ytelseTiltakspengerArena]: TiltakspengerFilterArena[];
     [Filtervalg.ytelseTiltakspenger]: TiltakspengerFilter[];
     [Filtervalg.ytelseDagpengerArena]: DagpengerFilterArena[];
     [Filtervalg.ytelseDagpenger]: DagpengerFilter[];
