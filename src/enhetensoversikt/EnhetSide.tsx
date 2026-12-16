@@ -3,10 +3,8 @@ import {useSelector} from 'react-redux';
 import classNames from 'classnames';
 import {InfoCard} from '@navikt/ds-react';
 import {Innholdslaster} from '../innholdslaster/innholdslaster';
-import {TabellOverskrift} from '../components/tabell/tabell-overskrift';
+import {TabellOverskrift} from '../portefoljetabell/tabell-overskrift';
 import {ModalEnhetSideController} from '../components/modal/modal-enhet-side-controller';
-import {EnhetTableBody} from './EnhetTableBody';
-import {EnhetTableHeader} from './EnhetTableHeader';
 import {ToppMeny} from '../topp-meny/topp-meny';
 import {usePortefoljeSelector} from '../hooks/redux/use-portefolje-selector';
 import {oppdaterKolonneAlternativer, OversiktType} from '../ducks/ui/valgte-kolonner';
@@ -39,12 +37,9 @@ import {StatustallEnhet} from '../ducks/statustall/statustall-typer';
 import {AktiviteterValg} from '../filtrering/filter-konstanter';
 import '../style.css';
 import './enhetensoversikt.css';
-import './brukerliste.css';
 import {Filtervalg} from '../typer/filtervalg-modell';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
 import {InformationSquareIcon} from '@navikt/aksel-icons';
-import {useFeatureSelector} from '../hooks/redux/use-feature-selector';
-import {AKSEL_TABELL} from '../konstanter';
 import {useElementHoyde} from '../hooks/use-element-hoyde';
 import {PortefoljeTabell} from '../portefoljetabell/PortefoljeTabell';
 
@@ -82,14 +77,9 @@ export function EnhetSide() {
         usePortefoljeSelector(oversiktType);
     const statustallFetchStatus: StatustallEnhetState = useFetchStatustallForEnhet(enhetId);
     const statustall: StatustallEnhet = useStatustallEnhetSelector();
-    const brukAkselTabell = useFeatureSelector()(AKSEL_TABELL);
     const [toolbarRef, toolbarHoyde] = useElementHoyde<HTMLDivElement>();
     const dispatch = useAppDispatch();
     const portefoljeData = portefolje.data;
-    const antallBrukere =
-        portefoljeData.antallReturnert > portefoljeData.antallTotalt
-            ? portefoljeData.antallTotalt
-            : portefoljeData.antallReturnert;
     const harFilter = antallFilter(filtervalg) !== 0;
     const veilederliste = useSelector((state: AppState) => state.veiledere.data.veilederListe);
     const slettVeilederFilter = useCallback(
@@ -184,12 +174,7 @@ export function EnhetSide() {
                     />
                     {harFilter ? (
                         <div className="oversikt__container">
-                            <div
-                                ref={toolbarRef}
-                                className={classNames('toolbar-container', {
-                                    'toolbar-container--aksel-tabell': brukAkselTabell
-                                })}
-                            >
+                            <div ref={toolbarRef} className="toolbar-container toolbar-container--aksel-tabell">
                                 <div
                                     className={classNames(
                                         'tabellinfo',
@@ -218,13 +203,8 @@ export function EnhetSide() {
                                     scrolling={scrolling}
                                     isSidebarHidden={isSidebarHidden}
                                 />
-                                {!brukAkselTabell && <EnhetTableHeader />}
                             </div>
-                            {brukAkselTabell ? (
-                                <PortefoljeTabell oversiktType={oversiktType} stickyTop={toolbarHoyde} />
-                            ) : (
-                                <EnhetTableBody classNameWrapper={antallBrukere > 0 ? 'portefolje__container' : ''} />
-                            )}
+                            <PortefoljeTabell oversiktType={oversiktType} stickyTop={toolbarHoyde} />
                         </div>
                     ) : (
                         <InfoCard

@@ -109,6 +109,7 @@
 }
 
 .portefoljetabell .aksel-data-table__cell .fargekategori-tabellrad-knapp-readonly {
+    display: flex;
     min-width: 0;
     padding-left: 0;
 }
