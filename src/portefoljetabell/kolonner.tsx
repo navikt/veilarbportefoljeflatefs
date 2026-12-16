@@ -3,7 +3,7 @@ import {ChevronDownIcon, ChevronUpIcon} from '@navikt/aksel-icons';
 import {DataGrid} from '@navikt/ds-react/PREVIEW/DataGrid';
 import FargekategoriIkonTomtBokmerke from '../components/ikoner/fargekategorier/Fargekategoriikon_bokmerke.svg?react';
 import HuskelappIkon from '../components/ikoner/huskelapp/Huskelappikon.svg?react';
-import {Etiketter} from '../components/tabell/etiketter';
+import {Etiketter} from './data-celler/etiketter';
 import {FargekategoriTabellradKnapp} from '../components/fargekategori/fargekategori-tabellrad-knapp';
 import {HuskelappIkonInngang} from '../minoversikt/huskelapp/HuskelappIkonInngang';
 import {Kolonne} from '../ducks/ui/valgte-kolonner';

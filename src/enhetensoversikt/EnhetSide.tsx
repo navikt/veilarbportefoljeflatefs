@@ -3,7 +3,7 @@ import {useSelector} from 'react-redux';
 import classNames from 'classnames';
 import {InfoCard} from '@navikt/ds-react';
 import {Innholdslaster} from '../innholdslaster/innholdslaster';
-import {TabellOverskrift} from '../components/tabell/tabell-overskrift';
+import {TabellOverskrift} from '../portefoljetabell/tabell-overskrift';
 import {ModalEnhetSideController} from '../components/modal/modal-enhet-side-controller';
 import {ToppMeny} from '../topp-meny/topp-meny';
 import {usePortefoljeSelector} from '../hooks/redux/use-portefolje-selector';
