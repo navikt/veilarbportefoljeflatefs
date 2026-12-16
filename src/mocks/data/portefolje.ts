@@ -65,16 +65,7 @@ enum AapYtelseData {
     UNNTAK_AAP = 'AAP_UNNTAK'
 }
 
-enum TiltakspengerYtelseData {
-    TILTAKSPENGER = 'TILTAKSPENGER'
-}
-
-const ytelser = [
-    ...dagpengerYtelser,
-    AapYtelseData.ORDINAR_AAP,
-    AapYtelseData.UNNTAK_AAP,
-    TiltakspengerYtelseData.TILTAKSPENGER
-];
+const ytelser = [...dagpengerYtelser, AapYtelseData.ORDINAR_AAP, AapYtelseData.UNNTAK_AAP];
 
 const huskelapp: any = {};
 

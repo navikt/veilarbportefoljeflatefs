@@ -15,7 +15,6 @@ import {
     SykmeldtFilter,
     TILTAKSHENDELSER,
     TiltakspengerFilter,
-    TiltakspengerFilterArena,
     UDELT_SAMTALEREFERAT,
     UforetrygdFilter,
     UNDER_VURDERING,
@@ -145,10 +144,6 @@ export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: Ov
     const filtrertPaAAPMedRettighetsperiode = ordinarAapArena || filtrertPaBeggeAapArena;
     const filtrertPaBareAapUnntakArena = unntakAapArena && !ordinarAapArena;
 
-    const filtrertPaTiltakspengerArena = filtervalg.ytelseTiltakspengerArena.includes(
-        TiltakspengerFilterArena.HAR_TILTAKSPENGER
-    );
-
     const erPaEnhetensOversikt = oversiktType === OversiktType.enhetensOversikt;
 
     const erPaEnhetensOversiktOgIkkeFiltrertPaMoterIDag = erPaEnhetensOversikt && !filtrertPaMoterIDag;
@@ -220,7 +215,6 @@ export function getMuligeKolonner(filtervalg: FiltervalgModell, oversiktType: Ov
         .concat(addHvis(Kolonne.VEDTAKSTATUS_ENDRET, filtrertPaUnderVurdering))
         .concat(addHvis(Kolonne.ANSVARLIG_VEILEDER_FOR_VEDTAK, filtrertPaUnderVurdering))
         .concat(addHvis(Kolonne.YTELSE_ARENA_GJENSTAENDE_UKER_RETTIGHET_DAGPENGER, filtrertPaDagpengerArena))
-        .concat(addHvis(Kolonne.YTELSE_ARENA_GJENSTAENDE_UKER_VEDTAK_TILTAKSPENGER, filtrertPaTiltakspengerArena))
         .concat(addHvis(Kolonne.UTLOP_AKTIVITET, mistEttAktivitetfilterErValgt && harIkkeFiltertPaIAvtaltAktivitet))
         .concat(addHvis(Kolonne.START_DATO_AKTIVITET, filtrertPaIAvtaltAktivitetIMinOversikt))
         .concat(addHvis(Kolonne.NESTE_START_DATO_AKTIVITET, filtrertPaIAvtaltAktivitetIMinOversikt))
