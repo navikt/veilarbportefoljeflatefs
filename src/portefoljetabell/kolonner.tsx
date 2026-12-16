@@ -330,16 +330,6 @@ function lagKolonner({
             bodyCell: bruker => <UkeCelle ukerIgjen={dagpengerArenaUkerIgjen(bruker, filtervalg)} minVal={2} />
         },
         {
-            id: 'tiltakspenger-arena-gjenstaende-uker-vedtak',
-            kolonne: Kolonne.YTELSE_ARENA_GJENSTAENDE_UKER_VEDTAK_TILTAKSPENGER,
-            header: 'Gjenstående uker vedtak tiltakspenger',
-            beskrivelse: 'Gjenstående uker på gjeldende vedtak tiltakspenger (Arena)',
-            sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_OG_TILTAKSPENGER_ARENA,
-            bodyCell: bruker => (
-                <UkeCelle ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
-            )
-        },
-        {
             id: 'aap-arena-ytelsestype',
             kolonne: Kolonne.YTELSE_ARENA_YTELSESTYPE_AAP,
             header: 'Type AAP-periode (Arena)',
@@ -366,7 +356,7 @@ function lagKolonner({
             kolonne: Kolonne.YTELSE_ARENA_VEDTAKSPERIODE_AAP,
             header: 'Gjenstående uker vedtak AAP (Arena)',
             beskrivelse: 'Gjenstående uker på gjeldende vedtak AAP (Arena)',
-            sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_OG_TILTAKSPENGER_ARENA,
+            sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_ARENA,
             bodyCell: bruker => (
                 <UkeCelle ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
             )
