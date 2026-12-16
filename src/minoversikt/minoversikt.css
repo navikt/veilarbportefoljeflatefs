@@ -1,10 +1,3 @@
-.veilarbportefoljeflatefs .minoversikt-liste__wrapper {
-    background-color: var(--ax-bg-neutral-soft);
-    border-top: none;
-    border-bottom: none;
-    border-radius: 0 0 4px 4px;
-    margin-bottom: 0;
-}
 .veilarbportefoljeflatefs .lagre-filter-knapp {
     height: fit-content;
     width: fit-content;
@@ -12,19 +5,4 @@
 }
 .veilarbportefoljeflatefs .tabell-etikett {
     padding: 0.125rem 0.25rem;
-}
-.veilarbportefoljeflatefs .brukerliste__checkbox {
-    margin-left: 1rem;
-    margin-right: 0.5rem;
-}
-.veilarbportefoljeflatefs .brukerliste__minoversikt-ikonknapper {
-    min-width: 6.25rem;
-    display: flex;
-}
-.veilarbportefoljeflatefs .tomt-huskelapp-eller-fargekategori-felt {
-    margin-left: 0.5rem;
-    margin-right: 1.125rem;
-    width: calc(19 / 16 * 1rem);
-    height: calc(19 / 16 * 1rem);
-    display: block;
 }

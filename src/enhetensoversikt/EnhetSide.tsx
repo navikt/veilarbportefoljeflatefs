@@ -37,7 +37,6 @@ import {StatustallEnhet} from '../ducks/statustall/statustall-typer';
 import {AktiviteterValg} from '../filtrering/filter-konstanter';
 import '../style.css';
 import './enhetensoversikt.css';
-import './brukerliste.css';
 import {Filtervalg} from '../typer/filtervalg-modell';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
 import {InformationSquareIcon} from '@navikt/aksel-icons';
