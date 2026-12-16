@@ -7,8 +7,6 @@ import {Innholdslaster} from '../innholdslaster/innholdslaster';
 import {oppdaterKolonneAlternativer, OversiktType} from '../ducks/ui/valgte-kolonner';
 import {useIdentSelector} from '../hooks/redux/use-innlogget-ident';
 import {MinOversiktModalController} from '../components/modal/modal-min-oversikt-controller';
-import {MinoversiktTableBody} from './MinoversiktTableBody';
-import {MinoversiktTableHeader} from './MinoversiktTableHeader';
 import {TabellOverskrift} from '../components/tabell/tabell-overskrift';
 import {useSelectGjeldendeVeileder} from '../hooks/portefolje/use-select-gjeldende-veileder';
 import {ToppMeny} from '../topp-meny/topp-meny';
@@ -45,8 +43,6 @@ import '../style.css';
 import './minoversikt.css';
 import '../components/tabell/tabell-overskrift.css';
 import {useAppDispatch} from '../hooks/redux/use-app-dispatch';
-import {useFeatureSelector} from '../hooks/redux/use-feature-selector';
-import {AKSEL_TABELL} from '../konstanter';
 import {useElementHoyde} from '../hooks/use-element-hoyde';
 import {PortefoljeTabell} from '../portefoljetabell/PortefoljeTabell';
 
@@ -61,7 +57,6 @@ export function MinoversiktSide() {
     const statustallFetchStatus: StatustallVeilederState = useFetchStatustallForVeileder(gjeldendeVeilederId);
     const statustall: StatustallVeileder = useStatustallVeilederSelector();
     const dispatch = useAppDispatch();
-    const brukAkselTabell = useFeatureSelector()(AKSEL_TABELL);
     const [toolbarRef, toolbarHoyde] = useElementHoyde<HTMLDivElement>();
 
     useEffect(() => {
@@ -75,10 +70,6 @@ export function MinoversiktSide() {
     LagredeFilterUIController({oversiktType: oversiktType});
 
     const visesAnnenVeiledersPortefolje = gjeldendeVeilederId !== innloggetVeilederIdent!.ident;
-    const antallBrukere =
-        portefolje.data.antallReturnert > portefolje.data.antallTotalt
-            ? portefolje.data.antallTotalt
-            : portefolje.data.antallReturnert;
     const tiltak = sortTiltak(enhettiltak.data.tiltak);
     const {isSidebarHidden} = useSidebarViewStore(oversiktType);
     const windowWidth = useWindowWidth();
@@ -147,12 +138,7 @@ export function MinoversiktSide() {
                         className="filtreringlabel-container"
                     />
                     <div className="oversikt__container">
-                        <div
-                            ref={toolbarRef}
-                            className={classNames('toolbar-container', {
-                                'toolbar-container--aksel-tabell': brukAkselTabell
-                            })}
-                        >
+                        <div ref={toolbarRef} className="toolbar-container toolbar-container--aksel-tabell">
                             <div
                                 className={classNames(
                                     'tabellinfo',
@@ -195,14 +181,8 @@ export function MinoversiktSide() {
                                 scrolling={scrolling}
                                 isSidebarHidden={isSidebarHidden}
                             />
-                            {!brukAkselTabell && <MinoversiktTableHeader />}
                         </div>
-
-                        {brukAkselTabell ? (
-                            <PortefoljeTabell oversiktType={oversiktType} stickyTop={toolbarHoyde} />
-                        ) : (
-                            <MinoversiktTableBody classNameWrapper={antallBrukere > 0 ? 'portefolje__container' : ''} />
-                        )}
+                        <PortefoljeTabell oversiktType={oversiktType} stickyTop={toolbarHoyde} />
                         <MinOversiktModalController />
                     </div>
                 </MinoversiktSideInnholdswrapper>
