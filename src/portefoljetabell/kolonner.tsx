@@ -104,6 +104,8 @@ const IKONKOLONNE_BREDDE = {defaultValue: 64};
 const NAVN_BREDDE = {resizeMin: 120};
 const FNR_BREDDE = {resizeMin: 120};
 const DATO_BREDDE = {resizeMin: 95};
+const HUSKELAPP_BREDDE = {resizeMin: 80};
+const ETIKETTER_BREDDE = {resizeMin: 80};
 
 export const huskelappPanelKolonne = (
     apneHuskelapper: string[],
@@ -703,6 +705,7 @@ function lagKolonner({
             header: 'Huskelapp',
             beskrivelse: 'Huskelapp',
             sorteringsfelt: Sorteringsfelt.HUSKELAPP_KOMMENTAR,
+            width: HUSKELAPP_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={huskelappForhandsvisning(bruker.huskelapp?.kommentar)} />
         },
         {
@@ -896,6 +899,7 @@ function lagKolonner({
             id: 'etiketter',
             header: 'Etiketter',
             headerCell: 'Etiketter',
+            width: ETIKETTER_BREDDE,
             bodyCell: bruker => (
                 <div
                     className="portefoljetabell__etiketter"

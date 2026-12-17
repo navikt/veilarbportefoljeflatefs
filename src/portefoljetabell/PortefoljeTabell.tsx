@@ -32,7 +32,7 @@ const innstillinger: DataGrid.Settings = {
     zebraStripes: true,
     textSize: 'small',
     rowDensity: 'tight',
-    columnDividers: true,
+    columnDividers: false,
     truncateContent: false
 };
 
