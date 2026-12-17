@@ -10,6 +10,7 @@ const LINJEHOYDE_PX = 16;
 export function useHorisontalScroll(tabellRef: RefObject<HTMLTableElement | null>) {
     const scrollbarRef = useRef<HTMLDivElement>(null);
     const [innholdsbredde, setInnholdsbredde] = useState(0);
+    const [synligBredde, setSynligBredde] = useState(0);
     const [tabell, setTabell] = useState<HTMLTableElement | null>(null);
 
     const settTabellRef = useCallback(
@@ -33,6 +34,7 @@ export function useHorisontalScroll(tabellRef: RefObject<HTMLTableElement | null
 
         const observer = new ResizeObserver(() => {
             setInnholdsbredde(tabell.offsetWidth);
+            setSynligBredde(flate.clientWidth);
             requestAnimationFrame(flytt);
         });
         observer.observe(tabell);
@@ -77,5 +79,5 @@ export function useHorisontalScroll(tabellRef: RefObject<HTMLTableElement | null
         };
     }, [tabell]);
 
-    return {settTabellRef, scrollbarRef, innholdsbredde};
+    return {settTabellRef, scrollbarRef, innholdsbredde, synligBredde};
 }

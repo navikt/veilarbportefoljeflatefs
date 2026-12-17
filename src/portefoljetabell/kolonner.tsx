@@ -76,6 +76,7 @@ export function hentKolonner(kontekst: KolonneKontekst): PortefoljeKolonne[] {
         )
         .map(kolonne => ({
             ...kolonne,
+            width: {resizeMin: MIN_KOLONNEBREDDE, ...kolonne.width},
             isSortable: !!kolonne.sorteringsfelt,
             headerCell: kolonne.headerCell ?? (
                 <span title={kolonne.beskrivelse} data-testid={`sorteringheader_${kolonne.id}`}>
@@ -100,7 +101,10 @@ export function tilDataGridSortering(
 const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
-const IKONKOLONNE_BREDDE = {defaultValue: 64};
+const IKONKOLONNE_BREDDE = {defaultValue: 64, resizable: false};
+const MIN_KOLONNEBREDDE = 100;
+const NAVN_BREDDE = {defaultValue: 160, resizeMin: 160};
+const FNR_BREDDE = {resizeMin: 140};
 
 export const huskelappPanelKolonne = (
     apneHuskelapper: string[],
@@ -195,6 +199,7 @@ function lagKolonner({
             header: 'Etternavn, fornavn',
             beskrivelse: 'Etternavn, fornavn',
             sorteringsfelt: Sorteringsfelt.ETTERNAVN,
+            width: NAVN_BREDDE,
             bodyCell: bruker => <NavnCelle bruker={bruker} enhetId={enhetId} />
         },
         {
@@ -202,6 +207,7 @@ function lagKolonner({
             header: 'Fødselsnr.',
             beskrivelse: 'Fødselsnummer',
             sorteringsfelt: Sorteringsfelt.FODSELSNUMMER,
+            width: FNR_BREDDE,
             bodyCell: bruker => <FnrCelle bruker={bruker} />
         },
         {

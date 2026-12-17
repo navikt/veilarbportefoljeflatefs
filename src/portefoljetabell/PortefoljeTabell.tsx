@@ -20,6 +20,7 @@ import {BrukerModell} from '../typer/bruker-modell';
 import {huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
 import {useKolonner} from './use-kolonner';
 import {useHorisontalScroll} from './use-horisontal-scroll';
+import {fyllTilgjengeligBredde} from './fyll-tilgjengelig-bredde';
 import './portefoljetabell.css';
 
 interface Props {
@@ -45,7 +46,8 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     const kolonner = useKolonner(oversiktType);
     const [apneHuskelapper, setApneHuskelapper] = useState<string[]>([]);
     const tabellRef = useRef<HTMLTableElement>(null);
-    const {settTabellRef, scrollbarRef, innholdsbredde} = useHorisontalScroll(tabellRef);
+    const {settTabellRef, scrollbarRef, innholdsbredde, synligBredde} = useHorisontalScroll(tabellRef);
+    const [endredeBredder, setEndredeBredder] = useState<Record<string, number>>({});
 
     const erMinOversikt = oversiktType === OversiktType.minOversikt;
     const tilordningerStatus = portefolje.tilordningerstatus !== STATUS.RELOADING ? STATUS.OK : STATUS.RELOADING;
@@ -94,8 +96,14 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     };
 
     const tabellKolonner = useMemo(
-        () => (erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner),
-        [kolonner, erMinOversikt, apneHuskelapper, enhetId]
+        () =>
+            fyllTilgjengeligBredde(
+                erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner,
+                synligBredde,
+                endredeBredder,
+                (id, bredde) => setEndredeBredder(forrige => ({...forrige, [id]: bredde}))
+            ),
+        [kolonner, erMinOversikt, apneHuskelapper, enhetId, synligBredde, endredeBredder]
     );
 
     return (
