@@ -101,7 +101,7 @@ const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
 const IKONKOLONNE_BREDDE = {defaultValue: 64};
-const STANDARD_BREDDE = {resizeMin: 60};
+const STANDARD_BREDDE = {resizeMin: 80};
 const NAVN_BREDDE = {resizeMin: 120};
 const FNR_BREDDE = {resizeMin: 120};
 const DATO_BREDDE = {resizeMin: 95};
