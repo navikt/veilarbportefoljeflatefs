@@ -101,6 +101,7 @@ const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
 const IKONKOLONNE_BREDDE = {defaultValue: 64};
+const STANDARD_BREDDE = {resizeMin: 60};
 const NAVN_BREDDE = {resizeMin: 120};
 const FNR_BREDDE = {resizeMin: 120};
 const DATO_BREDDE = {resizeMin: 95};
@@ -217,6 +218,7 @@ function lagKolonner({
             header: 'Fødeland',
             beskrivelse: 'Landet personen er født i',
             sorteringsfelt: Sorteringsfelt.FODELAND,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.foedeland ? capitalize(bruker.foedeland) : '-'} />
         },
         {
@@ -225,6 +227,7 @@ function lagKolonner({
             header: 'Statsborgerskap',
             beskrivelse: 'Statsborgerskap personen har',
             sorteringsfelt: Sorteringsfelt.STATSBORGERSKAP,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -249,6 +252,7 @@ function lagKolonner({
             kolonne: Kolonne.TOLKEBEHOV,
             header: 'Tolkebehov',
             beskrivelse: 'Hvilke tolkebehov personen har',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={tolkebehovTekst(filtervalg, bruker)} />
         },
         {
@@ -257,6 +261,7 @@ function lagKolonner({
             header: 'Tolkespråk',
             beskrivelse: 'Hvilket språk tolken må kunne',
             sorteringsfelt: Sorteringsfelt.TOLKESPRAK,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={tolkBehovSpraak(filtervalg, bruker, tolkbehovSpraak)} />
         },
         {
@@ -274,6 +279,7 @@ function lagKolonner({
             header: 'Bosted',
             beskrivelse: 'Kommunen personen bor i',
             sorteringsfelt: Sorteringsfelt.BOSTED_KOMMUNE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bostedKommuneUtlandEllerUkjent(bruker, geografiskBosted)} />
         },
         {
@@ -282,6 +288,7 @@ function lagKolonner({
             header: 'Bosted detaljer',
             beskrivelse: 'Bydelen personen bor i (om det finnes en)',
             sorteringsfelt: Sorteringsfelt.BOSTED_BYDEL,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -314,6 +321,7 @@ function lagKolonner({
             id: 'veileder',
             kolonne: Kolonne.VEILEDER,
             header: 'Veileder',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <VeilederNavnCelle bruker={bruker} veiledere={veiledere} />
         },
         {
@@ -322,6 +330,7 @@ function lagKolonner({
             header: 'Nav-ident',
             beskrivelse: 'Nav-ident på tildelt veileder',
             sorteringsfelt: Sorteringsfelt.NAVIDENT,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.veilederId} />
         },
         {
@@ -339,6 +348,7 @@ function lagKolonner({
             header: 'Gjenstående uker rettighet dagpenger (Arena)',
             beskrivelse: 'Gjenstående uker av rettighetsperioden for dagpenger (Arena)',
             sorteringsfelt: dagpengerArenaSorteringsfelt(filtervalg),
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <UkeCelle ukerIgjen={dagpengerArenaUkerIgjen(bruker, filtervalg)} minVal={2} />
         },
         {
@@ -347,6 +357,7 @@ function lagKolonner({
             header: 'Type AAP-periode (Arena)',
             beskrivelse: 'Type AAP-periode (Arena)',
             sorteringsfelt: Sorteringsfelt.AAP_ARENA_TYPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -361,6 +372,7 @@ function lagKolonner({
             header: 'Frist vurdering rett AAP (Arena)',
             beskrivelse: 'Omtrentlig frist for ny vurdering av AAP (Arena)',
             sorteringsfelt: Sorteringsfelt.AAP_ARENA_VURDERINGSFRIST,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={aapArenaVurderingsfrist(bruker)} tomTekst="–" />
         },
         {
@@ -369,6 +381,7 @@ function lagKolonner({
             header: 'Gjenstående uker vedtak AAP (Arena)',
             beskrivelse: 'Gjenstående uker på gjeldende vedtak AAP (Arena)',
             sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_ARENA,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <UkeCelle ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
             )
@@ -379,6 +392,7 @@ function lagKolonner({
             header: 'Gjenstående uker rettighet AAP (Arena)',
             beskrivelse: 'Gjenstående uker av rettighetsperioden for AAP (Arena)',
             sorteringsfelt: aapArenaRettighetsperiodeSorteringsfelt(filtervalg),
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <UkeCelle ukerIgjen={aapArenaRettighetsperiodeUker(bruker, filtervalg)} minVal={2} />
         },
         {
@@ -403,6 +417,7 @@ function lagKolonner({
             header: erKandidatForUtmelding ? 'Årsak til avslutning' : 'Hendelse',
             beskrivelse: erKandidatForUtmelding ? 'Lenke til å behandle årsak til avslutning' : 'Lenke til hendelsen',
             sorteringsfelt: erKandidatForUtmelding ? Sorteringsfelt.FILTERHENDELSE_BESKRIVELSE_ENUM : undefined,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <HendelseLenkeCelle
                     bruker={bruker}
@@ -446,6 +461,7 @@ function lagKolonner({
             header: 'Hendelse på tiltak',
             beskrivelse: 'Lenke til hendelsen',
             sorteringsfelt: Sorteringsfelt.TILTAKSHENDELSE_TEKST,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <HendelseLenkeCelle
                     bruker={bruker}
@@ -486,6 +502,7 @@ function lagKolonner({
             header: 'Klokkeslett møte',
             beskrivelse: 'Tidspunktet møtet starter',
             sorteringsfelt: Sorteringsfelt.MOTER_MED_NAV_IDAG,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.moteMedNavIDag?.klokkeslett} tomTekst="–" />
         },
         {
@@ -493,6 +510,7 @@ function lagKolonner({
             kolonne: Kolonne.MOTER_VARIGHET,
             header: 'Varighet møte',
             beskrivelse: 'Varighet på møtet',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -509,6 +527,7 @@ function lagKolonner({
             header: 'Avtalt med Nav',
             beskrivelse: 'Møtestatus',
             sorteringsfelt: Sorteringsfelt.MOTESTATUS,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.moteMedNavIDag?.avtaltMedNav ? 'Avtalt med Nav' : '-'} />
         },
         {
@@ -517,6 +536,7 @@ function lagKolonner({
             header: 'Status oppfølgingsvedtak',
             beskrivelse: 'Status oppfølgingsvedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.UTKAST_14A_STATUS,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.status} tomTekst="-" />
         },
         {
@@ -525,6 +545,7 @@ function lagKolonner({
             header: 'Dager siden statusendring',
             beskrivelse: 'Dager siden statusendring på utkast for oppfølgingsvedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.UTKAST_14A_STATUS_ENDRET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle tekst={bruker.vedtak14a.utkast14a?.dagerSidenStatusEndretSeg} tomTekst="-" />
             )
@@ -535,6 +556,7 @@ function lagKolonner({
             header: 'Ansvarlig for oppfølgingsvedtak',
             beskrivelse: 'Ansvarlig veileder for utkast til oppfølgingsvedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.UTKAST_14A_ANSVARLIG_VEILEDER,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.ansvarligVeileder} />
         },
         {
@@ -576,6 +598,7 @@ function lagKolonner({
             kolonne: Kolonne.SISTE_ENDRING,
             header: 'Siste endring',
             beskrivelse: 'Personens siste endring av aktiviteter/mål',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <SisteEndringCelle bruker={bruker} enhetId={enhetId} />
         },
         {
@@ -602,6 +625,7 @@ function lagKolonner({
             header: 'Innsatsgruppe',
             beskrivelse: 'Innsatsgruppe for gjeldende vedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_INNSATSGRUPPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -618,6 +642,7 @@ function lagKolonner({
             header: 'Hovedmål',
             beskrivelse: 'Hovedmål for gjeldende vedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_HOVEDMAL,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -652,6 +677,7 @@ function lagKolonner({
             header: 'Type vedtaksperiode overgangsstønad',
             beskrivelse: 'Type vedtaksperiode for overgangsstønad',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_VEDTAKSPERIODETYPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle tekst={bruker.ytelser.ensligeForsorgereOvergangsstonad?.vedtaksPeriodetype} tomTekst="-" />
             )
@@ -662,6 +688,7 @@ function lagKolonner({
             header: 'Om aktivitetsplikt overgangsstønad',
             beskrivelse: 'Om bruker har aktivitetsplikt på overgangsstønad',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_AKTIVITETSPLIKT,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={mapOmAktivitetsPlikt(bruker.ytelser.ensligeForsorgereOvergangsstonad?.harAktivitetsplikt)}
@@ -674,6 +701,7 @@ function lagKolonner({
             header: 'Om barnet',
             beskrivelse: 'Dato når barnet er hhv. 6 mnd/1 år gammelt',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_OM_BARNET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={oppfolingsdatoEnsligeForsorgere(
@@ -688,6 +716,7 @@ function lagKolonner({
             header: 'Barn under 18 år',
             beskrivelse: 'Antall og alder på barn under 18 år',
             sorteringsfelt: Sorteringsfelt.BARN_UNDER_18_AR,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={barnUnder18AarTekst(bruker.barnUnder18AarData)} />
         },
         {
@@ -750,6 +779,7 @@ function lagKolonner({
             header: 'Rettighet AAP (Kelvin)',
             beskrivelse: 'Rettighet AAP (Kelvin)',
             sorteringsfelt: Sorteringsfelt.AAP_KELVIN_RETTIGHET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.aap?.rettighetstype} tomTekst="-" />
         },
         {
@@ -767,6 +797,7 @@ function lagKolonner({
             header: 'Rettighet (tiltakspenger)',
             beskrivelse: 'Rettighet tiltakspenger (TPSAK)',
             sorteringsfelt: Sorteringsfelt.TILTAKSPENGER_RETTIGHET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.tiltakspenger?.rettighet} tomTekst="-" />
         },
         {
@@ -775,6 +806,7 @@ function lagKolonner({
             header: 'Gjenstående dager dagpenger siste beregning (DPSAK)',
             beskrivelse: 'Gjenstående dager rettighet dagpenger v/siste beregning (DPSAK)',
             sorteringsfelt: Sorteringsfelt.DAGPENGER_ANTALL_RESTERENDE_DAGER,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.dagpenger?.resterendeDager} tomTekst="-" />
         },
         {
@@ -783,6 +815,7 @@ function lagKolonner({
             header: 'Rettighet dagpenger (DPSAK)',
             beskrivelse: 'Rettighet dagpenger (DPSAK)',
             sorteringsfelt: Sorteringsfelt.DAGPENGER_RETTIGHETSTYPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.dagpenger?.rettighetstype} tomTekst="-" />
         },
         {
@@ -832,6 +865,7 @@ function lagKolonner({
             header: 'Rettighet',
             beskrivelse: 'Rettighet kan være Ordinær eller Unntak.',
             sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_RETTIGHET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.ungdomsprogram?.rettighet} tomTekst="-" />
         },
         {
@@ -849,6 +883,7 @@ function lagKolonner({
             header: 'Uføregrad',
             beskrivelse: 'Uføregrad',
             sorteringsfelt: Sorteringsfelt.UFORETRYGD_UFOREGRAD,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.uforetrygd?.uforegrad} tomTekst="-" />
         },
         {
@@ -875,6 +910,7 @@ function lagKolonner({
             header: 'Sykmeldt har arbeidsgiver',
             beskrivelse: 'Sykmeldt har arbeidsgiver',
             sorteringsfelt: Sorteringsfelt.SYKMELDT_HAR_ARBEIDSGIVER,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.sykmeldt?.harArbeidsgiver} tomTekst="-" />
         },
         {
