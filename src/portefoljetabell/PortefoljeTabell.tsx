@@ -17,10 +17,10 @@ import {updateLastPath} from '../utils/url-utils';
 import {getFeilmeldingForReducer} from '../innholdslaster/get-feilmelding-for-reducer';
 import {loggVisningAvAlert} from '../umami/logg-visning-av-alert';
 import {BrukerModell} from '../typer/bruker-modell';
+import {useElementBredde} from '../hooks/use-element-bredde';
 import {huskelappPanelKolonne, tilDataGridSortering} from './kolonner';
+import {fordelKolonnebredder} from './fordel-kolonnebredder';
 import {useKolonner} from './use-kolonner';
-import {useHorisontalScroll} from './use-horisontal-scroll';
-import {fyllTilgjengeligBredde} from './fyll-tilgjengelig-bredde';
 import './portefoljetabell.css';
 
 interface Props {
@@ -46,8 +46,11 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
     const kolonner = useKolonner(oversiktType);
     const [apneHuskelapper, setApneHuskelapper] = useState<string[]>([]);
     const tabellRef = useRef<HTMLTableElement>(null);
-    const {settTabellRef, scrollbarRef, innholdsbredde, synligBredde} = useHorisontalScroll(tabellRef);
-    const [endredeBredder, setEndredeBredder] = useState<Record<string, number>>({});
+    const [tabellbreddeRef, tabellbredde] = useElementBredde<HTMLElement>();
+
+    useLayoutEffect(() => {
+        tabellbreddeRef(tabellRef.current?.parentElement ?? null);
+    }, [tabellbreddeRef]);
 
     const erMinOversikt = oversiktType === OversiktType.minOversikt;
     const tilordningerStatus = portefolje.tilordningerstatus !== STATUS.RELOADING ? STATUS.OK : STATUS.RELOADING;
@@ -97,20 +100,18 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
 
     const tabellKolonner = useMemo(
         () =>
-            fyllTilgjengeligBredde(
+            fordelKolonnebredder(
                 erMinOversikt ? [...kolonner, huskelappPanelKolonne(apneHuskelapper, apneHuskelapp)] : kolonner,
-                synligBredde,
-                endredeBredder,
-                (id, bredde) => setEndredeBredder(forrige => ({...forrige, [id]: bredde}))
+                tabellbredde
             ),
-        [kolonner, erMinOversikt, apneHuskelapper, enhetId, synligBredde, endredeBredder]
+        [kolonner, erMinOversikt, apneHuskelapper, enhetId, tabellbredde]
     );
 
     return (
         <div
             className={erMinOversikt ? 'portefoljetabell portefoljetabell--huskelapp' : 'portefoljetabell'}
-            data-testid="portefoljetabell"
             style={{'--portefoljetabell-sticky-top': `${stickyTop}px`} as CSSProperties}
+            data-testid="portefoljetabell"
         >
             <DataGrid
                 columns={tabellKolonner}
@@ -126,7 +127,7 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
                 }}
             >
                 <DataGrid.Table
-                    ref={settTabellRef}
+                    ref={tabellRef}
                     layout="fixed"
                     selectionTrigger="control"
                     emptyContent={
@@ -162,9 +163,6 @@ export function PortefoljeTabell({oversiktType, stickyTop = 0}: Props) {
                     }
                 />
             </DataGrid>
-            <div ref={scrollbarRef} className="portefoljetabell__scrollbar" aria-hidden>
-                <div style={{width: innholdsbredde}} />
-            </div>
         </div>
     );
 }
