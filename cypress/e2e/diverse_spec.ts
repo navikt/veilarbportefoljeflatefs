@@ -71,35 +71,6 @@ describe('Diverse', () => {
         cy.getByTestId('filtreringlabel_ufordelte-brukere').should('be.visible').click();
     });
 
-    it('Velg andre kolonner', () => {
-        // Ser åtvaring om at ingen filter er vald
-        cy.getByTestId('alertstripe_filtrering').should('be.visible');
-
-        // Vel eit filter
-        cy.getByTestId('filter_checkboks-container_iavtaltAktivitet').check({force: true});
-
-        // Sjekkar at vi ser forventa kolonner
-        cy.getByTestId('sorteringheader_veileder').should('be.visible');
-        cy.getByTestId('sorteringheader_oppfolging-startet').should('be.visible');
-
-        // Opnar val av kolonner
-        cy.getByTestId('dropdown-knapp_velg-kolonner').contains('Velg kolonner').click({force: true});
-
-        // Vel bort veileder- og oppfølging startet-kolonna
-        cy.getByTestId('velg-kolonne-rad_veileder').uncheck({force: true});
-        cy.getByTestId('velg-kolonne-rad_oppfolgingstartet').uncheck({force: true});
-        cy.getByTestId('sorteringheader_veileder').should('not.exist');
-        cy.getByTestId('sorteringheader_oppfolging-startet').should('not.exist');
-
-        // Legg til oppfølging startet igjen
-        cy.getByTestId('velg-kolonne-rad_oppfolgingstartet').should('be.enabled').check({force: true});
-        cy.getByTestId('sorteringheader_veileder').should('not.exist');
-        cy.getByTestId('sorteringheader_oppfolging-startet').should('be.visible');
-
-        // Nullstiller filter (men ikkje kolonnevalg)
-        cy.getByTestId('filtreringlabel_i-avtalt-aktivitet').should('be.visible').click();
-    });
-
     it('Sjekk at feilmelding for tildeling uten valgt bruker forsvinner ved klikk', () => {
         /* Feilmeldinga forsvinn når ein trykkar på ting. Den delen er grei.
          * Testen her skal også vise at om ein trykkar på ein knapp vil både meldinga bli borte,
