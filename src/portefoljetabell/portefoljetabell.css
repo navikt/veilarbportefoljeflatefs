@@ -118,11 +118,6 @@ Når minimumsbreddene til kolonnene ikke får plass, gjøres horisontal scroll m
     white-space: nowrap;
 }
 
-/*Kolonneskiller vises kun i headeren, cellene i tabellen beholder bare skillelinja mellom radene*/
-.portefoljetabell .aksel-data-table__tbody .aksel-data-table__cell {
-    box-shadow: inset 0 1px 0 0 var(--ax-border-neutral-subtle);
-}
-
 .portefoljetabell__ikon {
     display: inline-flex;
 }
