@@ -34,7 +34,7 @@ export const Etiketter = ({bruker, visNyBruker = false}: EtiketterProps) => {
             )}
             {bruker.etiketter.trengerOppfolgingsvedtak && (
                 <Tag data-color="info" variant="outline" size="small" className="tabell-etikett">
-                    Trenger oppfølgingsvedtak § 14 a
+                    Trenger § 14 a
                 </Tag>
             )}
             {bruker.etiketter.trengerOppfolgingsvedtak &&
