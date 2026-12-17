@@ -37,9 +37,9 @@ describe('valgteKolonnerReducer OPPDATER_VALGTE_ALTERNATIV', () => {
 
     it('beholder antall brukeren har valgt', () => {
         let state = oppdater(initialStateMinOversikt);
-        for (const kolonne of mulige.slice(0, 4)) {
+        for (const kolonne of mulige.slice(0, 2)) {
             state = avvelg(state, kolonne);
         }
-        expect(oppdater(state).valgte).toHaveLength(STANDARD_ANTALL_KOLONNER - 4);
+        expect(oppdater(state).valgte).toHaveLength(STANDARD_ANTALL_KOLONNER - 2);
     });
 });

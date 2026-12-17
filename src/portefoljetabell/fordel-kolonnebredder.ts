@@ -3,79 +3,84 @@ import {PortefoljeKolonne} from './kolonner';
 const VALGKOLONNE_BREDDE_PX = 50;
 const TABELLKANT_PX = 1;
 const MIN_KOLONNEBREDDE = 40;
+const MAKS_KOLONNEBREDDE = 230;
 const BUFFERKOLONNE_ID = 'etiketter';
 
 /**
- * Fordeler tilgjengelig bredde likt på kolonner uten fast bredde, slik at tabellen aldri blir bredere enn containeren.
- * Når en kolonne endres låses de andre kolonnene, og bufferkolonna (etiketter) tar opp differansen.
+ * Fordeler tilgjengelig bredde på kolonnene slik at tabellen alltid fyller containeren.
+ * Kolonner med fast standardbredde (ikonkolonner) beholder bredden sin. De andre kolonnene deler resten likt,
+ * innenfor minimums- og maksbredden sin (resizeMin og resizeMax).
  */
-export function fordelKolonnebredder(
-    kolonner: PortefoljeKolonne[],
-    tilgjengeligBreddePx: number,
-    endredeBredder: Record<string, number>,
-    settBredder: (bredder: Record<string, number>) => void
-): PortefoljeKolonne[] {
+export function fordelKolonnebredder(kolonner: PortefoljeKolonne[], tilgjengeligBreddePx: number): PortefoljeKolonne[] {
+    const minBreddeFor = (kolonne: PortefoljeKolonne): number => kolonne.width?.resizeMin ?? MIN_KOLONNEBREDDE;
+    const maksBreddeFor = (kolonne: PortefoljeKolonne): number =>
+        kolonne.id === BUFFERKOLONNE_ID
+            ? Infinity
+            : Math.max(minBreddeFor(kolonne), kolonne.width?.resizeMax ?? MAKS_KOLONNEBREDDE);
+    const utenEndringAvBredde = (kolonne: PortefoljeKolonne, bredde?: number): PortefoljeKolonne => ({
+        ...kolonne,
+        width: {
+            ...kolonne.width,
+            ...(bredde !== undefined && {defaultValue: undefined, value: bredde}),
+            resizable: false
+        }
+    });
+
     if (tilgjengeligBreddePx <= 0) {
-        return kolonner;
+        return kolonner.map(kolonne => utenEndringAvBredde(kolonne));
     }
 
-    const bufferkolonne =
-        kolonner.find(kolonne => kolonne.id === BUFFERKOLONNE_ID) ??
-        kolonner.findLast(kolonne => kolonne.width === undefined);
-
-    const fastBreddeFor = (kolonne: PortefoljeKolonne): number | undefined =>
-        kolonne === bufferkolonne
-            ? undefined
-            : (endredeBredder[kolonne.id] ?? kolonne.width?.value ?? kolonne.width?.defaultValue);
+    const erFast = (kolonne: PortefoljeKolonne) =>
+        kolonne.width?.value !== undefined || kolonne.width?.defaultValue !== undefined;
+    const faste = kolonner.filter(erFast);
+    const elastiske = kolonner.filter(kolonne => !erFast(kolonne));
 
     const rotFontstorrelse = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const tilgjengeligBredde = ((tilgjengeligBreddePx - VALGKOLONNE_BREDDE_PX - TABELLKANT_PX) * 16) / rotFontstorrelse;
-    const antallFleksible = kolonner.filter(kolonne => fastBreddeFor(kolonne) === undefined).length;
 
-    // Krymper låste datakolonner proporsjonalt når det ikke er nok plass, f.eks. når filtermenyen åpnes
-    const erSkalerbar = (kolonne: PortefoljeKolonne) =>
-        kolonne.width === undefined && fastBreddeFor(kolonne) !== undefined;
-    const summer = (filter: (kolonne: PortefoljeKolonne) => boolean) =>
-        kolonner.filter(filter).reduce((sum, kolonne) => sum + (fastBreddeFor(kolonne) ?? 0), 0);
-    const skalerbarBredde = summer(erSkalerbar);
-    const ikkeSkalerbarBredde = summer(kolonne => !erSkalerbar(kolonne));
-    const plassTilSkalerbare = tilgjengeligBredde - ikkeSkalerbarBredde - antallFleksible * MIN_KOLONNEBREDDE;
-    const skalering = skalerbarBredde > plassTilSkalerbare ? Math.max(0, plassTilSkalerbare) / skalerbarBredde : 1;
-
-    const visningsbreddeFor = (kolonne: PortefoljeKolonne): number | undefined => {
-        const fast = fastBreddeFor(kolonne);
-        return fast !== undefined && erSkalerbar(kolonne) ? Math.floor(fast * skalering) : fast;
-    };
-
-    const fastBredde = kolonner.reduce((sum, kolonne) => sum + (visningsbreddeFor(kolonne) ?? 0), 0);
-    const fleksibelBredde =
-        antallFleksible > 0 ? Math.max(0, Math.floor((tilgjengeligBredde - fastBredde) / antallFleksible)) : 0;
-
-    const bredder = Object.fromEntries(
-        kolonner.map(kolonne => [kolonne.id, visningsbreddeFor(kolonne) ?? fleksibelBredde])
-    );
-    const ledigIBuffer = bufferkolonne ? Math.max(0, bredder[bufferkolonne.id] - MIN_KOLONNEBREDDE) : 0;
-
-    const settBredde = (id: string, bredde: number) => {
-        const lasteBredder = Object.fromEntries(
-            kolonner.filter(kolonne => kolonne !== bufferkolonne).map(kolonne => [kolonne.id, bredder[kolonne.id]])
-        );
-        settBredder({...lasteBredder, [id]: bredde});
-    };
-
-    return kolonner.map(kolonne => {
-        const erBuffer = kolonne === bufferkolonne;
-        return {
-            ...kolonne,
-            width: {
-                ...kolonne.width,
-                defaultValue: undefined,
-                value: bredder[kolonne.id],
-                resizable: !erBuffer && kolonne.width?.resizable !== false,
-                resizeMin: MIN_KOLONNEBREDDE,
-                resizeMax: Math.max(MIN_KOLONNEBREDDE, bredder[kolonne.id] + ledigIBuffer),
-                onChange: (bredde: number) => settBredde(kolonne.id, bredde)
-            }
-        };
+    const bredder: Record<string, number> = {};
+    faste.forEach(kolonne => {
+        const bredde = kolonne.width?.value ?? kolonne.width?.defaultValue;
+        bredder[kolonne.id] = typeof bredde === 'number' ? bredde : MIN_KOLONNEBREDDE;
     });
+
+    // Kolonner som ville blitt smalere enn minimumsbredden eller bredere enn maksbredden låses til grensen,
+    // resten deler det som er igjen. Bufferkolonna (etiketter) har ingen maksbredde og tar overskuddet.
+    let aktive = elastiske;
+    let ledigBredde = tilgjengeligBredde - faste.reduce((sum, kolonne) => sum + bredder[kolonne.id], 0);
+    let fellesBredde = 0;
+    while (aktive.length > 0) {
+        fellesBredde = Math.max(0, Math.floor(ledigBredde / aktive.length));
+        const forSmale = aktive.filter(kolonne => minBreddeFor(kolonne) > fellesBredde);
+        const forBrede = aktive.filter(kolonne => maksBreddeFor(kolonne) < fellesBredde);
+        const grense = forSmale.length > 0 ? minBreddeFor : maksBreddeFor;
+        const laste = forSmale.length > 0 ? forSmale : forBrede;
+        if (laste.length === 0) {
+            break;
+        }
+        laste.forEach(kolonne => {
+            bredder[kolonne.id] = grense(kolonne);
+            ledigBredde -= grense(kolonne);
+        });
+        aktive = aktive.filter(kolonne => !laste.includes(kolonne));
+    }
+    aktive.forEach(kolonne => {
+        bredder[kolonne.id] = fellesBredde;
+    });
+
+    // Når alle kolonnene har nådd maksbredden og det ikke finnes noen bufferkolonne, deles overskuddet likt
+    if (aktive.length === 0 && ledigBredde > 0 && elastiske.length > 0) {
+        const ekstra = Math.floor(ledigBredde / elastiske.length);
+        elastiske.forEach(kolonne => {
+            bredder[kolonne.id] += ekstra;
+        });
+    }
+
+    const brukteBredde = kolonner.reduce((sum, kolonne) => sum + bredder[kolonne.id], 0);
+    const restkolonne = elastiske.find(kolonne => kolonne.id === BUFFERKOLONNE_ID) ?? elastiske.at(-1);
+    if (restkolonne && brukteBredde < tilgjengeligBredde) {
+        bredder[restkolonne.id] += Math.floor(tilgjengeligBredde - brukteBredde);
+    }
+
+    return kolonner.map(kolonne => utenEndringAvBredde(kolonne, bredder[kolonne.id]));
 }

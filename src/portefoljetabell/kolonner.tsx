@@ -101,6 +101,12 @@ const harFerdigfilter = (filtervalg: FiltervalgModell, ferdigfilter: string) =>
     filtervalg[Filtervalg.ferdigfilterListe].includes(ferdigfilter);
 
 const IKONKOLONNE_BREDDE = {defaultValue: 64};
+const STANDARD_BREDDE = {resizeMin: 80};
+const NAVN_BREDDE = {resizeMin: 120};
+const FNR_BREDDE = {resizeMin: 120};
+const DATO_BREDDE = {resizeMin: 95};
+const HUSKELAPP_BREDDE = {resizeMin: 80};
+const ETIKETTER_BREDDE = {resizeMin: 80};
 
 export const huskelappPanelKolonne = (
     apneHuskelapper: string[],
@@ -195,6 +201,7 @@ function lagKolonner({
             header: 'Etternavn, fornavn',
             beskrivelse: 'Etternavn, fornavn',
             sorteringsfelt: Sorteringsfelt.ETTERNAVN,
+            width: NAVN_BREDDE,
             bodyCell: bruker => <NavnCelle bruker={bruker} enhetId={enhetId} />
         },
         {
@@ -202,6 +209,7 @@ function lagKolonner({
             header: 'Fødselsnr.',
             beskrivelse: 'Fødselsnummer',
             sorteringsfelt: Sorteringsfelt.FODSELSNUMMER,
+            width: FNR_BREDDE,
             bodyCell: bruker => <FnrCelle bruker={bruker} />
         },
         {
@@ -210,6 +218,7 @@ function lagKolonner({
             header: 'Fødeland',
             beskrivelse: 'Landet personen er født i',
             sorteringsfelt: Sorteringsfelt.FODELAND,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.foedeland ? capitalize(bruker.foedeland) : '-'} />
         },
         {
@@ -218,6 +227,7 @@ function lagKolonner({
             header: 'Statsborgerskap',
             beskrivelse: 'Statsborgerskap personen har',
             sorteringsfelt: Sorteringsfelt.STATSBORGERSKAP,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -234,6 +244,7 @@ function lagKolonner({
             header: 'Gyldig fra',
             beskrivelse: 'Dato statsborgerskapet er gyldig fra',
             sorteringsfelt: Sorteringsfelt.STATSBORGERSKAP_GYLDIG_FRA,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.hovedStatsborgerskap?.gyldigFra} tomTekst="-" />
         },
         {
@@ -241,6 +252,7 @@ function lagKolonner({
             kolonne: Kolonne.TOLKEBEHOV,
             header: 'Tolkebehov',
             beskrivelse: 'Hvilke tolkebehov personen har',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={tolkebehovTekst(filtervalg, bruker)} />
         },
         {
@@ -249,6 +261,7 @@ function lagKolonner({
             header: 'Tolkespråk',
             beskrivelse: 'Hvilket språk tolken må kunne',
             sorteringsfelt: Sorteringsfelt.TOLKESPRAK,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={tolkBehovSpraak(filtervalg, bruker, tolkbehovSpraak)} />
         },
         {
@@ -257,6 +270,7 @@ function lagKolonner({
             header: 'Tolkebehov oppdatert',
             beskrivelse: 'Dato for siste oppdatering av tolkebehov',
             sorteringsfelt: Sorteringsfelt.TOLKEBEHOV_SIST_OPPDATERT,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.tolkebehov.sistOppdatert} tomTekst="-" />
         },
         {
@@ -265,6 +279,7 @@ function lagKolonner({
             header: 'Bosted',
             beskrivelse: 'Kommunen personen bor i',
             sorteringsfelt: Sorteringsfelt.BOSTED_KOMMUNE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bostedKommuneUtlandEllerUkjent(bruker, geografiskBosted)} />
         },
         {
@@ -273,6 +288,7 @@ function lagKolonner({
             header: 'Bosted detaljer',
             beskrivelse: 'Bydelen personen bor i (om det finnes en)',
             sorteringsfelt: Sorteringsfelt.BOSTED_BYDEL,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -289,6 +305,7 @@ function lagKolonner({
             header: 'Bosted oppdatert',
             beskrivelse: 'Dato for siste oppdatering av bosted',
             sorteringsfelt: Sorteringsfelt.BOSTED_SIST_OPPDATERT,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.geografiskBosted.bostedSistOppdatert} tomTekst="-" />
         },
         {
@@ -297,12 +314,14 @@ function lagKolonner({
             header: 'Oppfølging startet',
             beskrivelse: 'Startdato for pågående oppfølgingsperiode',
             sorteringsfelt: Sorteringsfelt.OPPFOLGING_STARTET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={oppfolgingStartetDato(bruker.oppfolgingStartdato)} />
         },
         {
             id: 'veileder',
             kolonne: Kolonne.VEILEDER,
             header: 'Veileder',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <VeilederNavnCelle bruker={bruker} veiledere={veiledere} />
         },
         {
@@ -311,6 +330,7 @@ function lagKolonner({
             header: 'Nav-ident',
             beskrivelse: 'Nav-ident på tildelt veileder',
             sorteringsfelt: Sorteringsfelt.NAVIDENT,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.veilederId} />
         },
         {
@@ -319,6 +339,7 @@ function lagKolonner({
             header: 'Tildelingsdato',
             beskrivelse: 'Datoen da brukeren ble tildelt veileder',
             sorteringsfelt: Sorteringsfelt.TILDELT_TIDSPUNKT,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.tildeltTidspunkt} />
         },
         {
@@ -327,6 +348,7 @@ function lagKolonner({
             header: 'Gjenstående uker rettighet dagpenger (Arena)',
             beskrivelse: 'Gjenstående uker av rettighetsperioden for dagpenger (Arena)',
             sorteringsfelt: dagpengerArenaSorteringsfelt(filtervalg),
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <UkeCelle ukerIgjen={dagpengerArenaUkerIgjen(bruker, filtervalg)} minVal={2} />
         },
         {
@@ -335,6 +357,7 @@ function lagKolonner({
             header: 'Type AAP-periode (Arena)',
             beskrivelse: 'Type AAP-periode (Arena)',
             sorteringsfelt: Sorteringsfelt.AAP_ARENA_TYPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -349,6 +372,7 @@ function lagKolonner({
             header: 'Frist vurdering rett AAP (Arena)',
             beskrivelse: 'Omtrentlig frist for ny vurdering av AAP (Arena)',
             sorteringsfelt: Sorteringsfelt.AAP_ARENA_VURDERINGSFRIST,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={aapArenaVurderingsfrist(bruker)} tomTekst="–" />
         },
         {
@@ -357,6 +381,7 @@ function lagKolonner({
             header: 'Gjenstående uker vedtak AAP (Arena)',
             beskrivelse: 'Gjenstående uker på gjeldende vedtak AAP (Arena)',
             sorteringsfelt: Sorteringsfelt.UTLOPSDATO_AAP_ARENA,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <UkeCelle ukerIgjen={ukerIgjenTilUtlopsdato(bruker.ytelser.ytelserArena.utlopsdato)} minVal={2} />
             )
@@ -367,6 +392,7 @@ function lagKolonner({
             header: 'Gjenstående uker rettighet AAP (Arena)',
             beskrivelse: 'Gjenstående uker av rettighetsperioden for AAP (Arena)',
             sorteringsfelt: aapArenaRettighetsperiodeSorteringsfelt(filtervalg),
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <UkeCelle ukerIgjen={aapArenaRettighetsperiodeUker(bruker, filtervalg)} minVal={2} />
         },
         {
@@ -374,6 +400,7 @@ function lagKolonner({
             kolonne: Kolonne.VENTER_SVAR_FRA_NAV_DATO,
             header: 'Dato på melding',
             sorteringsfelt: Sorteringsfelt.VENTER_PA_SVAR_FRA_NAV,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.meldingerVenterPaSvar.datoMeldingVenterPaNav} />
         },
         {
@@ -381,6 +408,7 @@ function lagKolonner({
             kolonne: Kolonne.VENTER_SVAR_FRA_BRUKER_DATO,
             header: 'Dato på melding',
             sorteringsfelt: Sorteringsfelt.VENTER_PA_SVAR_FRA_BRUKER,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.meldingerVenterPaSvar.datoMeldingVenterPaBruker} />
         },
         {
@@ -389,6 +417,7 @@ function lagKolonner({
             header: erKandidatForUtmelding ? 'Årsak til avslutning' : 'Hendelse',
             beskrivelse: erKandidatForUtmelding ? 'Lenke til å behandle årsak til avslutning' : 'Lenke til hendelsen',
             sorteringsfelt: erKandidatForUtmelding ? Sorteringsfelt.FILTERHENDELSE_BESKRIVELSE_ENUM : undefined,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <HendelseLenkeCelle
                     bruker={bruker}
@@ -413,6 +442,7 @@ function lagKolonner({
                   ? 'Dato da bruker svarte ja til deling av CV'
                   : 'Dato da hendelsen ble opprettet',
             sorteringsfelt: Sorteringsfelt.FILTERHENDELSE_DATO_OPPRETTET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.hendelse?.dato} />
         },
         {
@@ -422,6 +452,7 @@ function lagKolonner({
             header: erCvKanDeles ? 'Frist deling av CV' : 'Automatisk avslutning',
             beskrivelse: erCvKanDeles ? 'Frist deling av CV' : 'Dato når arbeidsrettet oppfølging avsluttes automatisk',
             sorteringsfelt: Sorteringsfelt.FILTERHENDELSE_DATO_FRIST,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.hendelse?.datoFrist} />
         },
         {
@@ -430,6 +461,7 @@ function lagKolonner({
             header: 'Hendelse på tiltak',
             beskrivelse: 'Lenke til hendelsen',
             sorteringsfelt: Sorteringsfelt.TILTAKSHENDELSE_TEKST,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <HendelseLenkeCelle
                     bruker={bruker}
@@ -445,6 +477,7 @@ function lagKolonner({
             header: 'Dato for hendelse',
             beskrivelse: 'Dato da hendelsen ble opprettet',
             sorteringsfelt: Sorteringsfelt.TILTAKSHENDELSE_DATO_OPPRETTET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.tiltakshendelse?.opprettet} />
         },
         {
@@ -452,6 +485,7 @@ function lagKolonner({
             kolonne: Kolonne.UTLOPTE_AKTIVITETER,
             header: 'Utløpsdato aktivitet',
             sorteringsfelt: Sorteringsfelt.UTLOPTE_AKTIVITETER,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nyesteUtlopteAktivitet} />
         },
         {
@@ -459,6 +493,7 @@ function lagKolonner({
             kolonne: Kolonne.AVTALT_AKTIVITET,
             header: 'Neste utløpsdato aktivitet',
             sorteringsfelt: Sorteringsfelt.I_AVTALT_AKTIVITET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nesteUtlopsdatoForAlleAktiviteter} />
         },
         {
@@ -467,6 +502,7 @@ function lagKolonner({
             header: 'Klokkeslett møte',
             beskrivelse: 'Tidspunktet møtet starter',
             sorteringsfelt: Sorteringsfelt.MOTER_MED_NAV_IDAG,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.moteMedNavIDag?.klokkeslett} tomTekst="–" />
         },
         {
@@ -474,6 +510,7 @@ function lagKolonner({
             kolonne: Kolonne.MOTER_VARIGHET,
             header: 'Varighet møte',
             beskrivelse: 'Varighet på møtet',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -490,6 +527,7 @@ function lagKolonner({
             header: 'Avtalt med Nav',
             beskrivelse: 'Møtestatus',
             sorteringsfelt: Sorteringsfelt.MOTESTATUS,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.moteMedNavIDag?.avtaltMedNav ? 'Avtalt med Nav' : '-'} />
         },
         {
@@ -498,6 +536,7 @@ function lagKolonner({
             header: 'Status oppfølgingsvedtak',
             beskrivelse: 'Status oppfølgingsvedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.UTKAST_14A_STATUS,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.status} tomTekst="-" />
         },
         {
@@ -506,6 +545,7 @@ function lagKolonner({
             header: 'Dager siden statusendring',
             beskrivelse: 'Dager siden statusendring på utkast for oppfølgingsvedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.UTKAST_14A_STATUS_ENDRET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle tekst={bruker.vedtak14a.utkast14a?.dagerSidenStatusEndretSeg} tomTekst="-" />
             )
@@ -516,6 +556,7 @@ function lagKolonner({
             header: 'Ansvarlig for oppfølgingsvedtak',
             beskrivelse: 'Ansvarlig veileder for utkast til oppfølgingsvedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.UTKAST_14A_ANSVARLIG_VEILEDER,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.vedtak14a.utkast14a?.ansvarligVeileder} />
         },
         {
@@ -523,6 +564,7 @@ function lagKolonner({
             kolonne: Kolonne.UTLOP_AKTIVITET,
             header: 'Neste utløpsdato valgt aktivitet',
             sorteringsfelt: Sorteringsfelt.VALGTE_AKTIVITETER,
+            width: DATO_BREDDE,
             bodyCell: bruker => (
                 <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nesteUtlopsdatoForFiltrerteAktiviteter} />
             )
@@ -532,6 +574,7 @@ function lagKolonner({
             kolonne: Kolonne.START_DATO_AKTIVITET,
             header: 'Startdato aktivitet',
             sorteringsfelt: Sorteringsfelt.STARTDATO_FOR_AVTALT_AKTIVITET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.aktivitetStart} />
         },
         {
@@ -539,6 +582,7 @@ function lagKolonner({
             kolonne: Kolonne.NESTE_START_DATO_AKTIVITET,
             header: 'Neste startdato aktivitet',
             sorteringsfelt: Sorteringsfelt.NESTE_STARTDATO_FOR_AVTALT_AKTIVITET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.nesteAktivitetStart} />
         },
         {
@@ -546,6 +590,7 @@ function lagKolonner({
             kolonne: Kolonne.FORRIGE_START_DATO_AKTIVITET,
             header: 'Passert startdato aktivitet',
             sorteringsfelt: Sorteringsfelt.FORRIGE_DATO_FOR_AVTALT_AKTIVITET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.aktiviteterAvtaltMedNav.forrigeAktivitetStart} />
         },
         {
@@ -553,6 +598,7 @@ function lagKolonner({
             kolonne: Kolonne.SISTE_ENDRING,
             header: 'Siste endring',
             beskrivelse: 'Personens siste endring av aktiviteter/mål',
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <SisteEndringCelle bruker={bruker} enhetId={enhetId} />
         },
         {
@@ -561,6 +607,7 @@ function lagKolonner({
             header: 'Dato siste endring',
             beskrivelse: 'Dato personen sist gjorde endring i aktiviteter/mål',
             sorteringsfelt: Sorteringsfelt.SISTE_ENDRING_DATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.sisteEndringAvBruker?.tidspunkt} />
         },
         {
@@ -569,6 +616,7 @@ function lagKolonner({
             header: 'Frist deling av CV',
             beskrivelse: 'Frist for at personen skal svare ja til deling av CV med arbeidsgiver',
             sorteringsfelt: Sorteringsfelt.CV_SVARFRIST,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.nesteSvarfristCvStillingFraNav} tomTekst="-" />
         },
         {
@@ -577,6 +625,7 @@ function lagKolonner({
             header: 'Innsatsgruppe',
             beskrivelse: 'Innsatsgruppe for gjeldende vedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_INNSATSGRUPPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -593,6 +642,7 @@ function lagKolonner({
             header: 'Hovedmål',
             beskrivelse: 'Hovedmål for gjeldende vedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_HOVEDMAL,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={
@@ -609,6 +659,7 @@ function lagKolonner({
             header: 'Vedtaksdato',
             beskrivelse: 'Vedtaksdato for gjeldende vedtak § 14 a',
             sorteringsfelt: Sorteringsfelt.GJELDENDE_VEDTAK_14A_VEDTAKSDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.vedtak14a.gjeldendeVedtak14a?.fattetDato} tomTekst="-" />
         },
         {
@@ -617,6 +668,7 @@ function lagKolonner({
             header: 'Utløp overgangsstønad',
             beskrivelse: 'Utløpsdato for overgangsstønad',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_UTLOP_YTELSE,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.ensligeForsorgereOvergangsstonad?.utlopsDato} />
         },
         {
@@ -625,6 +677,7 @@ function lagKolonner({
             header: 'Type vedtaksperiode overgangsstønad',
             beskrivelse: 'Type vedtaksperiode for overgangsstønad',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_VEDTAKSPERIODETYPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle tekst={bruker.ytelser.ensligeForsorgereOvergangsstonad?.vedtaksPeriodetype} tomTekst="-" />
             )
@@ -635,6 +688,7 @@ function lagKolonner({
             header: 'Om aktivitetsplikt overgangsstønad',
             beskrivelse: 'Om bruker har aktivitetsplikt på overgangsstønad',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_AKTIVITETSPLIKT,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={mapOmAktivitetsPlikt(bruker.ytelser.ensligeForsorgereOvergangsstonad?.harAktivitetsplikt)}
@@ -647,6 +701,7 @@ function lagKolonner({
             header: 'Om barnet',
             beskrivelse: 'Dato når barnet er hhv. 6 mnd/1 år gammelt',
             sorteringsfelt: Sorteringsfelt.ENSLIGE_FORSORGERE_OM_BARNET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => (
                 <TekstCelle
                     tekst={oppfolingsdatoEnsligeForsorgere(
@@ -661,6 +716,7 @@ function lagKolonner({
             header: 'Barn under 18 år',
             beskrivelse: 'Antall og alder på barn under 18 år',
             sorteringsfelt: Sorteringsfelt.BARN_UNDER_18_AR,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={barnUnder18AarTekst(bruker.barnUnder18AarData)} />
         },
         {
@@ -669,6 +725,7 @@ function lagKolonner({
             header: 'Dato sist endret',
             beskrivelse: 'Dato personen sist ga informasjon om situasjon eller utdanning',
             sorteringsfelt: Sorteringsfelt.UTDANNING_OG_SITUASJON_SIST_ENDRET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.arbeidssoekerregisteret?.utdanningOgSituasjonSistEndret} />
         },
         {
@@ -677,6 +734,7 @@ function lagKolonner({
             header: 'Huskelapp',
             beskrivelse: 'Huskelapp',
             sorteringsfelt: Sorteringsfelt.HUSKELAPP_KOMMENTAR,
+            width: HUSKELAPP_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={huskelappForhandsvisning(bruker.huskelapp?.kommentar)} />
         },
         {
@@ -685,6 +743,7 @@ function lagKolonner({
             header: 'Frist huskelapp',
             beskrivelse: 'Fristen som er satt på huskelappen',
             sorteringsfelt: Sorteringsfelt.HUSKELAPP_FRIST,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.huskelapp?.frist} />
         },
         {
@@ -693,6 +752,7 @@ function lagKolonner({
             header: 'Huskelapp sist endret',
             beskrivelse: 'Datoen huskelappen er opprettet eller sist endret',
             sorteringsfelt: Sorteringsfelt.HUSKELAPP_SIST_ENDRET,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.huskelapp?.endretDato} />
         },
         {
@@ -701,6 +761,7 @@ function lagKolonner({
             header: 'AAP-vedtak t.o.m. (Kelvin)',
             beskrivelse: 'AAP-vedtak til og med (Kelvin)',
             sorteringsfelt: Sorteringsfelt.AAP_KEVLIN_VEDTAK_TOM_DATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.aap?.vedtaksdatoTilOgMed} />
         },
         {
@@ -709,6 +770,7 @@ function lagKolonner({
             header: 'Maksdato AAP (Kelvin)',
             beskrivelse: 'Maksdato er siste dag med mulig rett til AAP',
             sorteringsfelt: Sorteringsfelt.AAP_KELVIN_MAKSDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.aap?.maksdato} />
         },
         {
@@ -717,6 +779,7 @@ function lagKolonner({
             header: 'Rettighet AAP (Kelvin)',
             beskrivelse: 'Rettighet AAP (Kelvin)',
             sorteringsfelt: Sorteringsfelt.AAP_KELVIN_RETTIGHET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.aap?.rettighetstype} tomTekst="-" />
         },
         {
@@ -725,6 +788,7 @@ function lagKolonner({
             header: 'Vedtak t.o.m. (tiltakspenger)',
             beskrivelse: 'Tiltakspenger vedtak til og med (TPSAK)',
             sorteringsfelt: Sorteringsfelt.TILTAKSPENGER_VEDTAKSDATO_TOM,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.tiltakspenger?.vedtaksdatoTilOgMed} />
         },
         {
@@ -733,6 +797,7 @@ function lagKolonner({
             header: 'Rettighet (tiltakspenger)',
             beskrivelse: 'Rettighet tiltakspenger (TPSAK)',
             sorteringsfelt: Sorteringsfelt.TILTAKSPENGER_RETTIGHET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.tiltakspenger?.rettighet} tomTekst="-" />
         },
         {
@@ -741,6 +806,7 @@ function lagKolonner({
             header: 'Gjenstående dager dagpenger siste beregning (DPSAK)',
             beskrivelse: 'Gjenstående dager rettighet dagpenger v/siste beregning (DPSAK)',
             sorteringsfelt: Sorteringsfelt.DAGPENGER_ANTALL_RESTERENDE_DAGER,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.dagpenger?.resterendeDager} tomTekst="-" />
         },
         {
@@ -749,6 +815,7 @@ function lagKolonner({
             header: 'Rettighet dagpenger (DPSAK)',
             beskrivelse: 'Rettighet dagpenger (DPSAK)',
             sorteringsfelt: Sorteringsfelt.DAGPENGER_RETTIGHETSTYPE,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.dagpenger?.rettighetstype} tomTekst="-" />
         },
         {
@@ -757,6 +824,7 @@ function lagKolonner({
             header: 'Utløp dagpenger (DPSAK)',
             beskrivelse: 'Utløp dagpenger (DPSAK)',
             sorteringsfelt: Sorteringsfelt.DAGPENGER_STANS,
+            width: DATO_BREDDE,
             bodyCell: bruker =>
                 bruker.ytelser.dagpenger !== null && !bruker.ytelser.dagpenger?.datoStans ? (
                     <TekstCelle tekst="Løpende" />
@@ -770,6 +838,7 @@ function lagKolonner({
             header: 'Ungdomsprog.-ytelse start',
             beskrivelse: 'Startdato ungdomsprogram-ytelse',
             sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_STARTDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.ungdomsprogram?.startdato} />
         },
         {
@@ -778,6 +847,7 @@ function lagKolonner({
             header: 'Ungdomsprog.-ytelse maksdato',
             beskrivelse: 'Maksdato ungdomsprogram-ytelse',
             sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_MAKSDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.ungdomsprogram?.maksdato} />
         },
         {
@@ -786,6 +856,7 @@ function lagKolonner({
             header: 'Ungdomsprog.-ytelse sluttdato',
             beskrivelse: 'Sluttdato ungdomsprogram-ytelse',
             sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_SLUTTDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.ungdomsprogram?.sluttdato} />
         },
         {
@@ -794,6 +865,7 @@ function lagKolonner({
             header: 'Rettighet',
             beskrivelse: 'Rettighet kan være Ordinær eller Unntak.',
             sorteringsfelt: Sorteringsfelt.UNGDOMSPROGRAM_RETTIGHET,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.ungdomsprogram?.rettighet} tomTekst="-" />
         },
         {
@@ -802,6 +874,7 @@ function lagKolonner({
             header: 'Første virkningsdato uføretrygd',
             beskrivelse: 'Første virkningsdato uføretrygd',
             sorteringsfelt: Sorteringsfelt.UFORETRYGD_VIRKNINGSDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.ytelser.uforetrygd?.virkningsdato} />
         },
         {
@@ -810,6 +883,7 @@ function lagKolonner({
             header: 'Uføregrad',
             beskrivelse: 'Uføregrad',
             sorteringsfelt: Sorteringsfelt.UFORETRYGD_UFOREGRAD,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.ytelser.uforetrygd?.uforegrad} tomTekst="-" />
         },
         {
@@ -818,6 +892,7 @@ function lagKolonner({
             header: 'Første sykefraværsdato',
             beskrivelse: 'Første sykefraværsdato',
             sorteringsfelt: Sorteringsfelt.SYKMELDT_STARTDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.sykmeldt?.startdato} />
         },
         {
@@ -826,6 +901,7 @@ function lagKolonner({
             header: 'Sluttdato sykmelding',
             beskrivelse: 'Sluttdato sykmelding',
             sorteringsfelt: Sorteringsfelt.SYKMELDT_SLUTTDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.sykmeldt?.sluttdato} />
         },
         {
@@ -834,6 +910,7 @@ function lagKolonner({
             header: 'Sykmeldt har arbeidsgiver',
             beskrivelse: 'Sykmeldt har arbeidsgiver',
             sorteringsfelt: Sorteringsfelt.SYKMELDT_HAR_ARBEIDSGIVER,
+            width: STANDARD_BREDDE,
             bodyCell: bruker => <TekstCelle tekst={bruker.sykmeldt?.harArbeidsgiver} tomTekst="-" />
         },
         {
@@ -842,6 +919,7 @@ function lagKolonner({
             header: 'Startdato for arbeidssøkerperiode',
             beskrivelse: 'Startdato for arbeidssøkerperiode',
             sorteringsfelt: Sorteringsfelt.ARBEIDSSOEKERREGISTERET_PERIODE_STARTDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.arbeidssoekerregisteret?.arbeidssoekerPeriodeStartdato} />
         },
         {
@@ -850,12 +928,14 @@ function lagKolonner({
             header: 'Sist avsluttet arbeidssøkerperiode',
             beskrivelse: 'Sist avsluttet arbeidssøkerperiode i oppfølgingsperioden',
             sorteringsfelt: Sorteringsfelt.ARBEIDSSOEKERREGISTERET_PERIODE_AVSLUTTETDATO,
+            width: DATO_BREDDE,
             bodyCell: bruker => <DatoCelle dato={bruker.arbeidssoekerregisteret?.arbeidssoekerPeriodeAvsluttetdato} />
         },
         {
             id: 'etiketter',
             header: 'Etiketter',
-            headerCell: <span className="aksel-sr-only">Etiketter</span>,
+            headerCell: 'Etiketter',
+            width: ETIKETTER_BREDDE,
             bodyCell: bruker => (
                 <div
                     className="portefoljetabell__etiketter"

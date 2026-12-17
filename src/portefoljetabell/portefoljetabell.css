@@ -1,6 +1,7 @@
 .portefoljetabell {
     --portefoljetabell-sticky-top: 0;
     display: flex;
+    flex-direction: column;
     isolation: isolate;
 }
 
@@ -8,7 +9,8 @@
     container-type: inline-size;
 }
 
-/*Tabellen skal ikke ha egen scrollbar, slik at headeren blir sticky mot siden under toolbaren*/
+/*Tabellen skal ikke ha egen scrollcontainer, slik at headeren blir sticky mot siden under toolbaren.
+Når minimumsbreddene til kolonnene ikke får plass, gjøres horisontal scroll med useHorisontalScroll og portefoljetabell__scrollbar*/
 .portefoljetabell .aksel-data-table__border-wrapper {
     overflow: clip;
 }
@@ -19,6 +21,20 @@
 
 .portefoljetabell .aksel-data-table__thead[data-sticky='true'] {
     top: var(--portefoljetabell-sticky-top);
+}
+
+.portefoljetabell__scrollbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    contain: inline-size;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/*Innholdet må ha en høyde for at nettleseren skal regne det som scrollbart*/
+.portefoljetabell__scrollbar > div {
+    height: 1px;
 }
 
 .portefoljetabell .aksel-data-table {
@@ -89,6 +105,17 @@
 
 .portefoljetabell .aksel-data-table__tbody th {
     font-weight: normal;
+}
+
+/*Navn (radheader) og fødselsnummer skal ikke deles midt i ord*/
+.portefoljetabell .aksel-data-table__tbody th,
+.portefoljetabell .aksel-data-table__tbody th .aksel-data-table__cell-content {
+    overflow-wrap: normal;
+}
+
+.portefoljetabell .aksel-data-table__cell:has(.portefoljetabell__fnr),
+.portefoljetabell .aksel-data-table__cell:has(.portefoljetabell__fnr) .aksel-data-table__cell-content {
+    white-space: nowrap;
 }
 
 .portefoljetabell__ikon {
